@@ -365,6 +365,24 @@ function App() {
   const [authError, setAuthError] = useState('')
   const [needsSignIn, setNeedsSignIn] = useState(false)
   const draftUserId = useRef<string | null>(null)
+  useEffect(() => {
+    if (!identity || !apiBaseUrl) return
+    let active = true
+    let lastAttempt = Date.now()
+    const seen = async () => {
+      if (document.visibilityState !== 'visible' || Date.now() - lastAttempt < 5 * 60 * 1000) return
+      lastAttempt = Date.now()
+      try {
+        const token = await accessToken()
+        if (active && token) await fetch(apiBaseUrl + '/v1/me', { headers: { authorization: 'Bearer ' + token } })
+      } catch { /* Presence must not interrupt route browsing. */ }
+    }
+    const timer = window.setInterval(() => { void seen() }, 5 * 60 * 1000)
+    const onVisible = () => { void seen() }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => { active = false; window.clearInterval(timer); document.removeEventListener('visibilitychange', onVisible) }
+  }, [identity?.userId])
+
   const canWrite = !problemStore.shared || Boolean(identity)
   const [mode, setMode] = useState<'browse' | 'set'>('browse')
   const [viewWall,setViewWall]=useState(selectedWall)

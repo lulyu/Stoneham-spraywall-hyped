@@ -175,3 +175,9 @@ physical holds. Experimental SAM2 suggestions are not accepted geometry.
 - [Review progress storage and recovery](docs/review-storage.md)
 - [Full-wall SAM2 annotation](docs/sam2-full-wall-annotator.md)
 - [Backend architecture](docs/infra.md) and [deployment](infra/cloudformation/README.md)
+
+Administrators can also open **Profile → Admin · Users & activity** for the
+registered-account directory and saved activity counts. Approximate last-seen
+tracking starts with this release; earlier visits are unknown. See
+[Administrator user overview](docs/admin-users.md) for privacy, count definitions
+and bounded snapshot behavior.
