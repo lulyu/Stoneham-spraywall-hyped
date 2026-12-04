@@ -1,3 +1,4 @@
+import AdminUsers from './AdminUsers'
 import AdminModeration from './AdminModeration'
 import SendHistory from './SendHistory'
 import MyRoutes from './MyRoutes'
@@ -37,7 +38,7 @@ export default function Profile({ baseUrl, initial, email, userId, isAdmin = fal
       </fieldset>
     </form>
     {userId && <MyRoutes key={userId} baseUrl={baseUrl} onOpen={onOpenSend} />}
-    {isAdmin && <AdminModeration baseUrl={baseUrl} />}
+    {isAdmin && <><AdminUsers baseUrl={baseUrl} /><AdminModeration baseUrl={baseUrl} /></>}
     <SendHistory baseUrl={baseUrl} onOpen={onOpenSend} />
   </section>
 }

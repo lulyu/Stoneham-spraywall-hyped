@@ -1,3 +1,4 @@
+import { recordSeen, userOverview } from './adminUsers'
 import { logSend, listSends, rate, addComment, community, myActivity, changeComment, commentAuthorProfile } from './community'
 import { requireIdentity, requireEditor } from './auth'
 import {guardWrite,RateLimitError} from './guardrails'
@@ -52,14 +53,21 @@ export async function handler(event: APIGatewayProxyEventV2): Promise<APIGateway
       return response(200, { ok: true, service: 'stoneham-spraywall-api' })
     }
 
-    if (method === 'GET' && path === '/v1/me') return response(200, requireIdentity(event))
+    if (method === 'GET' && path === '/v1/me') {
+      const identity = requireIdentity(event)
+      await recordSeen(identity.userId)
+      return response(200, identity)
+    }
 
     if(['POST','PATCH','DELETE'].includes(method))await guardWrite(requireIdentity(event),method,path)
 
     if(path.startsWith('/v1/admin/')){
       const identity=requireIdentity(event)
       if(!identity.isAdmin)throw new ApiError(403,'Only administrators can moderate content')
-      if(path==='/v1/admin/moderation'&&method==='GET')return response(200,await listModeration(event.queryStringParameters?.kind??'routes',event.queryStringParameters?.cursor))
+      if(path==='/v1/admin/moderation'&&method==='GET') {
+        if(event.queryStringParameters?.kind==='overview')return response(200,await userOverview())
+        return response(200,await listModeration(event.queryStringParameters?.kind??'routes',event.queryStringParameters?.cursor))
+      }
       const account=pathMatch(path,/^\/v1\/admin\/users\/([^/]+)\/access$/)
       if(account&&method==='PATCH'){
         const decision=moderationInput(parseJsonBody(event),'banned')
