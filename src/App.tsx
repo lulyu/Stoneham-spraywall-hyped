@@ -401,6 +401,7 @@ function App() {
   const visibleProblems = useMemo(() => exploreRoutes(problems, exploreQuery, routeRatings.ratings), [problems, exploreQuery, routeRatings.ratings])
   const filterGrades = [...new Set([...grades, ...groupedProblems.map(problem => problem.grade)])].sort((a, b) => gradeValue(a) - gradeValue(b) || a.localeCompare(b))
   const [activeProblem, setActiveProblem] = useState<Problem | null>(null)
+  const activeRating = activeProblem ? routeRatings.ratings.get(activeProblem.id) : undefined
   const removedIds=useRef(new Set<string>())
   const [confirmRemove,setConfirmRemove]=useState(false),[removeError,setRemoveError]=useState('')
   const updateCommentCount = useCallback((problemId: string, commentCount: number) => {
@@ -984,8 +985,18 @@ function App() {
           <div className="active-route-heading">
             <div><div className="route-attribution"><span className="muted">{activeProblem.grade} · {activeProblem.setter}</span>
               {problemStore.shared && activeProblem.ownerId && <span className="added-by"><span aria-hidden="true">∆ </span>added by <PublicProfileLink key={activeProblem.id} baseUrl={apiBaseUrl} path={'/v1/problems/' + encodeURIComponent(activeProblem.id) + '/creator-profile'} /></span>}
+              {problemStore.shared && <span role="img" className={`selected-route-rating ${activeRating?.ratingAverage != null ? 'is-rated' : ''}`}
+                aria-label={activeRating?.ratingAverage != null ? `${activeRating.ratingAverage.toFixed(1)} out of 5 stars, ${activeRating.ratingCount} ${activeRating.ratingCount === 1 ? 'rating' : 'ratings'}` : activeRating?.ratingCount === 0 ? 'No ratings yet' : 'Rating loading'}
+                title={activeRating?.ratingCount ? `${activeRating.ratingCount} ${activeRating.ratingCount === 1 ? 'rating' : 'ratings'}` : undefined}>
+                {activeRating?.ratingAverage != null ? `★ ${activeRating.ratingAverage.toFixed(1)} (${activeRating.ratingCount})` : activeRating?.ratingCount === 0 ? '☆ Unrated' : '☆ …'}
+              </span>}
             </div><h2>{activeProblem.name}</h2>{activeProblem.outdated&&<p className="route-old-wall">Route only available on old version wall</p>}</div>
+            <div className="active-route-heading-actions">
+          {problemStore.shared && <button className="ghost share-route-button" aria-label="Copy route link" title="Share route" onClick={() => void copyRouteLink()}>
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4" /></svg>
+          </button>}
             <button className="ghost small" aria-label="Clear selected route" onClick={goBack}>✕</button>
+            </div>
           </div>
           {(!problemStore.shared||identity?.isAdmin||Boolean(identity&&identity.userId===activeProblem.ownerId))&&<div className="route-management-actions">
             {!activeProblem.outdated&&<button className="ghost small" disabled={busy||openingId!==null} onClick={()=>void openProblem(activeProblem,true)}>Edit problem</button>}
@@ -999,12 +1010,10 @@ function App() {
           </div>}
           {listError&&<p className="error-message" role="alert">{listError}</p>}
           {activeProblem.outdated && (!problemStore.shared || Boolean(identity&&identity.userId===activeProblem.ownerId)) && <button className="primary upgrade-route-button" disabled={busy || openingId!==null} onClick={()=>void startUpgrade(activeProblem)}>Upgrade</button>}
-          {problemStore.shared && <button className="ghost share-route-button" aria-label="Copy route link" title="Share route" onClick={() => void copyRouteLink()}>
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4" /></svg>
-          </button>}
+
           {shareMessage && <p className="share-notice" role="status">{shareMessage}</p>}
           {manualShareLink && <label className="share-link-field">Route link<input readOnly autoFocus value={manualShareLink} onFocus={(e) => e.currentTarget.select()} /></label>}
-          {problemStore.shared && activeProblem && <Community key={'activity:'+activeProblem.id} baseUrl={apiBaseUrl} problemId={activeProblem.id} name={activeProblem.name} userId={identity?.userId} onCommentCountChange={updateCommentCount} onRatingChange={routeRatings.update} />}
+          {problemStore.shared && activeProblem && <Community key={'activity:'+activeProblem.id} baseUrl={apiBaseUrl} problemId={activeProblem.id} userId={identity?.userId} onCommentCountChange={updateCommentCount} onRatingChange={routeRatings.update} />}
           <RouteVersions key={'versions:'+activeProblem.id} active={activeProblem} store={problemStore} onOpen={openProblem} busy={busy||openingId!==null} />
         </section>}
         <dialog id="routes-drawer" className="routes-drawer" ref={routesDialog} aria-labelledby="routes-title"

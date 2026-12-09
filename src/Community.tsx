@@ -5,7 +5,7 @@ import PublicProfileLink from './PublicProfileLink'
 import { fetchCommentCount } from './commentCounts'
 import type { RouteRating } from './exploreRoutes'
 
-export default function Community({ baseUrl, problemId, name, userId, onCommentCountChange, onRatingChange }: { baseUrl: string; problemId: string; name: string; userId?: string; onCommentCountChange?: (problemId: string, count: number) => void; onRatingChange?: (problemId: string, rating: RouteRating) => void }) {
+export default function Community({ baseUrl, problemId, userId, onCommentCountChange, onRatingChange }: { baseUrl: string; problemId: string; userId?: string; onCommentCountChange?: (problemId: string, count: number) => void; onRatingChange?: (problemId: string, rating: RouteRating) => void }) {
   const path = '/v1/problems/' + encodeURIComponent(problemId)
   const [data, setData] = useState<CommunityData | null>(null)
   const [mine, setMine] = useState<MyActivity | null>(null)
@@ -50,12 +50,10 @@ export default function Community({ baseUrl, problemId, name, userId, onCommentC
     finally { saving.current = false; setBusy(false) }
   }
   return <section id="route-activity" className="community-panel" aria-label="Route activity">
-    <h3>{name}</h3>
     {loading && <p role="status">Loading route activity…</p>}
     {error && <p role="alert" className="error-message">{error} <button className="ghost small" disabled={busy} onClick={() => setReload((n) => n + 1)}>Retry activity</button></p>}
     {data && <>
-      <p className="muted">{data.ratingCount ? data.ratingAverage!.toFixed(1) + '/5 · ' + data.ratingCount + ' ratings' : 'No ratings yet'}</p>
-      {!userId ? <button className="ghost" onClick={() => void signIn().catch((e) => setError(e.message))}>Sign in to log a send, rate or comment</button> : <>
+      {!userId ? <button className="ghost" onClick={() => void signIn().catch((e) => setError(e.message))}>Sign in to send, rate or comment</button> : <>
         <button className="primary" disabled={busy || !mine || mine.sent} onClick={() => void mutate(async () => {
           const sent = await communityRequest<{ sentAt: string }>(baseUrl, path + '/sends', 'POST', undefined, true)
           setMine((previous) => ({ sent: true, sentAt: sent.sentAt, rating: previous?.rating ?? null, commentIds: previous?.commentIds ?? [] }))
@@ -71,7 +69,7 @@ export default function Community({ baseUrl, problemId, name, userId, onCommentC
           })}><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30"><path fill={(mine?.rating ?? 0) >= score ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3 1.2-6.9-5-4.9 6.9-1z" /></svg></button>)}</div>
         </div>
       </>}
-      <h4>Comments</h4>
+      <h3>Comments</h3>
       {userId && <form onSubmit={(event) => { event.preventDefault(); void mutate(async () => {
         pendingComment.current ??= crypto.randomUUID()
         const added = await communityRequest<Comment>(baseUrl, path + '/comments', 'POST', { text: text.trim(), requestId: pendingComment.current }, true)

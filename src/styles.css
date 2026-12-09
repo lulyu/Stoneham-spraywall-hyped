@@ -186,7 +186,7 @@ body:has(.routes-drawer[open]) { overflow: hidden; }
 }
 .is-setting .wall-card { height: min(57svh, 660px); min-height: 320px; }
 
-.has-active-route .wall-card { height: min(42svh, 480px); min-height: 240px; }
+.has-active-route .wall-card { height: auto; aspect-ratio: 7292 / 5514; min-height: 0; max-height: min(65svh, 640px); }
 .community-panel { scroll-margin-top: 14px; }
 
 .comment-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
@@ -251,3 +251,21 @@ body:has(.public-profile-dialog[open]) { overflow: hidden; }
 .route-versions ul { padding-left: 18px; }
 .route-versions li { margin-block: 6px; overflow-wrap: anywhere; }
 .route-version-link { background: transparent; border: 0; border-radius: 0; padding: 6px 0; color: #bbc4ab; font: inherit; text-decoration: underline; text-align: left; overflow-wrap: anywhere; }
+
+/* Compact selected-route summary keeps more of the screen available to the wall. */
+.active-route { padding: 12px 18px 18px; }
+.active-route-heading { align-items: flex-start; gap: 10px; margin-bottom: 6px; }
+.active-route-heading > div:first-child { flex: 1; min-width: 0; }
+.active-route-heading h2 { font-size: 21px; line-height: 1.25; }
+.active-route-heading-actions { display: flex; flex-shrink: 0; gap: 6px; padding-top: 2px; }
+.active-route-heading-actions > button { width: 40px; height: 44px; min-width: 40px; padding: 0; margin: 0; }
+.selected-route-rating { color: #929b87; font-size: 12px; white-space: nowrap; }
+.selected-route-rating.is-rated { color: #e5db97; }
+.active-route .community-panel { margin-top: 10px; padding: 10px 0 0; border: 0; border-top: 1px solid #34382e; border-radius: 0; }
+.active-route .community-panel > .ghost { padding: 9px 14px; font-size: 13px; min-height: 44px; }
+.active-route .community-panel h3 { margin: 14px 0 8px; font-size: 14px; }
+@media (max-width: 680px) {
+  .has-active-route .topbar { padding-top: 10px; padding-bottom: 5px; }
+  .has-active-route .home-actions { padding-bottom: 10px; }
+  .active-route { padding-inline: 14px; }
+}
