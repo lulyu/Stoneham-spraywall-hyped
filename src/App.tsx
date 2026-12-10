@@ -9,7 +9,7 @@ import Community from './Community'
 import RouteVersions from './RouteVersions'
 import {latestRouteVersions} from './routeVersionGroups'
 import { withMissingCommentCounts } from './commentCounts'
-import { defaultExploreQuery, exploreRoutes, gradeValue, isStarSort, needsAllRoutes, type ExploreQuery, type ExploreSort } from './exploreRoutes'
+import { defaultExploreQuery, exploreRoutes, gradeValue, readRating, needsAllRoutes, type ExploreQuery, type ExploreSort } from './exploreRoutes'
 import { useRouteRatings } from './useRouteRatings'
 import PublicProfileLink from './PublicProfileLink'
 import { profileRequest, type UserProfile } from './profile'
@@ -394,14 +394,19 @@ function App() {
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [exploreQuery, setExploreQuery] = useState<ExploreQuery>(defaultExploreQuery)
   const groupedProblems=useMemo(()=>latestRouteVersions(problems),[problems])
-  const starSort = isStarSort(exploreQuery.sort)
   const allRoutesNeeded = needsAllRoutes(exploreQuery)
-  const routeRatings = useRouteRatings(apiBaseUrl, groupedProblems.map(problem => problem.id),
-    problemStore.shared && routesOpen && !loadingMore && (!starSort || !nextCursor))
+  const routeRatings = useRouteRatings(groupedProblems)
   const visibleProblems = useMemo(() => exploreRoutes(problems, exploreQuery, routeRatings.ratings), [problems, exploreQuery, routeRatings.ratings])
   const filterGrades = [...new Set([...grades, ...groupedProblems.map(problem => problem.grade)])].sort((a, b) => gradeValue(a) - gradeValue(b) || a.localeCompare(b))
   const [activeProblem, setActiveProblem] = useState<Problem | null>(null)
-  const activeRating = activeProblem ? routeRatings.ratings.get(activeProblem.id) : undefined
+  const activeRating = activeProblem ? readRating(activeProblem) : undefined
+  const updateRating = useCallback((id: string, value: unknown) => {
+    const rating = readRating(value)
+    if (!rating) return
+    const update = (problem: Problem) => problem.id === id && (problem.ratingAverage !== rating.ratingAverage || problem.ratingCount !== rating.ratingCount) ? {...problem, ...rating} : problem
+    setProblems(previous => previous.some(problem => update(problem) !== problem) ? previous.map(update) : previous)
+    setActiveProblem(previous => previous ? update(previous) : previous)
+  }, [])
   const removedIds=useRef(new Set<string>())
   const [confirmRemove,setConfirmRemove]=useState(false),[removeError,setRemoveError]=useState('')
   const updateCommentCount = useCallback((problemId: string, commentCount: number) => {
@@ -745,7 +750,7 @@ function App() {
     try{
       await problemStore.remove(route)
       removedIds.current.add(route.id);selectionSequence.current++;setProfileVisit(value=>value+1)
-      setProblems(previous=>previous.filter(p=>p.id!==route.id));routeRatings.refresh()
+      setProblems(previous=>previous.filter(p=>p.id!==route.id))
       if(entry===navigation.current?.current.id){
         navigation.current?.replace({screen:'explore'});selectProblem(null);setMode('browse');setShowProfile(false);setRoutesOpen(true)
       }
@@ -1013,7 +1018,7 @@ function App() {
 
           {shareMessage && <p className="share-notice" role="status">{shareMessage}</p>}
           {manualShareLink && <label className="share-link-field">Route link<input readOnly autoFocus value={manualShareLink} onFocus={(e) => e.currentTarget.select()} /></label>}
-          {problemStore.shared && activeProblem && <Community key={'activity:'+activeProblem.id} baseUrl={apiBaseUrl} problemId={activeProblem.id} userId={identity?.userId} onCommentCountChange={updateCommentCount} onRatingChange={routeRatings.update} />}
+          {problemStore.shared && activeProblem && <Community key={'activity:'+activeProblem.id} baseUrl={apiBaseUrl} problemId={activeProblem.id} userId={identity?.userId} onCommentCountChange={updateCommentCount} onRatingChange={updateRating} />}
           <RouteVersions key={'versions:'+activeProblem.id} active={activeProblem} store={problemStore} onOpen={openProblem} busy={busy||openingId!==null} />
         </section>}
         <dialog id="routes-drawer" className="routes-drawer" ref={routesDialog} aria-labelledby="routes-title"
@@ -1030,7 +1035,7 @@ function App() {
           </div>
 
           <div className="problem-tools">
-            <button className="ghost small" disabled={busy || loading} onClick={() => { routeRatings.refresh(); void refreshProblems() }}>{loading ? 'Loading…' : 'Refresh'}</button>
+            <button className="ghost small" disabled={busy || loading} onClick={() => { void refreshProblems() }}>{loading ? 'Loading…' : 'Refresh'}</button>
             <button className={`ghost small filter-toggle ${allRoutesNeeded ? 'has-filters' : ''}`} aria-label="Filters" title="Filters"
               aria-expanded={filtersOpen} aria-controls="explore-filter-panel" onClick={() => setFiltersOpen(open => !open)}>
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 4h16l-6 7v7l-4 2v-9z" /></svg>
@@ -1050,8 +1055,6 @@ function App() {
             {allRoutesNeeded && <button className="ghost small" onClick={() => setExploreQuery(defaultExploreQuery)}>Reset filters</button>}
           </div>
           {allRoutesNeeded && <p className="muted" role="status">{visibleProblems.length} matching {visibleProblems.length === 1 ? 'route' : 'routes'}{nextCursor ? (listError ? ' · More routes to load' : ' · Loading all routes…') : ''}</p>}
-          {starSort && routeRatings.loading && <p className="muted" role="status">Loading star ratings…</p>}
-          {routeRatings.failed > 0 && <p className="error-message" role="alert">Some star ratings could not be loaded. <button className="ghost small" onClick={routeRatings.retry}>Retry ratings</button></p>}
           {listError && <p className="error-message" role="alert">{listError}</p>}
           {openingId && <p role="status" className="muted">Opening problem…</p>}
           {problemStore.shared && localProblems.length > 0 && <div className="local-import">
@@ -1086,10 +1089,10 @@ function App() {
                   </span>
                   <span className={`route-rating ${rating?.ratingAverage != null ? 'is-rated' : ''}`} role="img"
                     aria-label={rating?.ratingAverage != null ? `${rating.ratingAverage.toFixed(1)} out of 5 stars, ${rating.ratingCount} ${rating.ratingCount === 1 ? 'rating' : 'ratings'}`
-                      : rating?.ratingCount === 0 || !problemStore.shared ? 'Unrated' : routeRatings.loading ? 'Loading rating' : 'Rating unavailable'}
+                      : rating?.ratingCount === 0 || !problemStore.shared ? 'Unrated' : loading ? 'Loading rating' : 'Rating unavailable'}
                     title={rating?.ratingAverage != null ? `${rating.ratingCount} ${rating.ratingCount === 1 ? 'rating' : 'ratings'}` : undefined}>
                     <span aria-hidden="true">{rating?.ratingAverage != null ? `★ ${rating.ratingAverage.toFixed(1)}`
-                      : rating?.ratingCount === 0 || !problemStore.shared ? '☆ —' : routeRatings.loading ? '☆ …' : '☆ ?'}</span>
+                      : rating?.ratingCount === 0 || !problemStore.shared ? '☆ —' : loading ? '☆ …' : '☆ ?'}</span>
                   </span>
                   <span className="chevron" aria-hidden="true">›</span>
                 </button>

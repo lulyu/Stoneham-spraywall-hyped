@@ -61,3 +61,15 @@ pointers, canonical preservation and dry-run/apply/convergence across empty scan
 pages. `scripts/route-sends-smoke.cjs` uses isolated browser fixtures to cover
 one-line display, More/Less, pagination/deduplication, empty/error states, immediate
 post-log display, and mobile/desktop overflow.
+
+## Rating load optimization shipped with the send list
+
+Route lists and individual route reads now return `ratingAverage` and
+`ratingCount` alongside commentCount from their existing COMMUNITY_SUMMARY read.
+The browser renders/sorts those values directly and no longer fetches a community
+page per route to populate stars. Refresh replaces the summaries; rating changes
+update both the selected route and the in-memory list. Full community data is
+still requested when opening route activity, not for the list's star badges.
+
+The list-ratings browser fixture verifies zero community requests during list
+loading, star sorting and refresh, and one activity request on detail entry.

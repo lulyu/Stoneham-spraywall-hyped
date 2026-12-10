@@ -7,7 +7,7 @@ import {listModeration,moderationInput,setAccess,setVisibility} from './moderati
 import {initializeSummary} from './summaries'
 import { randomUUID } from 'node:crypto'
 import type { APIGatewayProxyEventV2, APIGatewayProxyStructuredResultV2 } from 'aws-lambda'
-import { listProblemVersions, removeProblem, createProblem, getProfile, updateProfile, listProblems, listOwnedProblems, requireProblem, updateProblem, upgradeDraft, createUpgrade, migrateWallPage, getCommentCount, withCommentCounts } from './db'
+import { listProblemVersions, removeProblem, createProblem, getProfile, updateProfile, listProblems, listOwnedProblems, requireProblem, updateProblem, upgradeDraft, createUpgrade, migrateWallPage, withCommunitySummaries } from './db'
 import type { Problem } from './model'
 import { parseProfile, parseCreateProblem, parseUpdateProblem } from './validation'
 import { ApiError, requireWallVersion, latestWall } from './walls'
@@ -158,7 +158,7 @@ export async function handler(event: APIGatewayProxyEventV2): Promise<APIGateway
       if(method!=='GET')return response(405,{error:'method not allowed'})
       latestWall(allProblemsPath[0],allProblemsPath[1])
       const page = await listProblems(allProblemsPath[0],allProblemsPath[1],undefined,event.queryStringParameters?.cursor)
-      return response(200, {...page, items: await withCommentCounts(page.items)})
+      return response(200, {...page, items: await withCommunitySummaries(page.items)})
     }
     const versionsPath=pathMatch(path,/^\/v1\/problems\/([^/]+)\/versions$/)
     if(versionsPath){
@@ -189,7 +189,7 @@ export async function handler(event: APIGatewayProxyEventV2): Promise<APIGateway
 
       if (method === 'GET') {
         const page = await listProblems(gymId, wallId, wallVersionId, event.queryStringParameters?.cursor)
-        return response(200, {...page, items: await withCommentCounts(page.items)})
+        return response(200, {...page, items: await withCommunitySummaries(page.items)})
       }
       if (method === 'POST') {
         const identity = requireIdentity(event)
@@ -214,7 +214,7 @@ export async function handler(event: APIGatewayProxyEventV2): Promise<APIGateway
     const problemPath = pathMatch(path, /^\/v1\/problems\/([^/]+)$/)
     if (problemPath) {
       const [problemId] = problemPath
-      if (method === 'GET') return response(200, {...await requireProblem(problemId), commentCount: await getCommentCount(problemId)})
+      if (method === 'GET') return response(200, (await withCommunitySummaries([await requireProblem(problemId)]))[0])
       if(method==='DELETE'){
         const input=parseJsonBody(event) as {revision?:unknown}
         if(!input||!Number.isSafeInteger(input.revision)||(input.revision as number)<1)throw new ApiError(400,'revision is required and must be a positive safe integer')

@@ -205,3 +205,15 @@ test('route comment totals read summaries and remain correct across pages and re
  assert.equal(data(await list()).items[0].commentCount,23)
  assert.deepEqual(rows.get('PROBLEM#p1|META'),original)
 })
+test('route reads return stored rating summaries without querying comments or extra summary reads',async()=>{
+ await request('PATCH','rating',{score:5});await request('PATCH','rating',{score:3},'bob')
+ memory.put({pk:'PROBLEM#p1',sk:'LIST',entityType:'problem-list',problemId:'p1',gsi1pk:'GYM#stoneham-crg#WALL#spray-wall-1#ALL',gsi1sk:'PROBLEM#2026-11-03#p1'})
+ for(const path of ['/v1/problems/p1','/v1/gyms/stoneham-crg/walls/spray-wall-1/problems']){
+  memory.calls=[]
+  const result=await request('GET',path,undefined,null);assert.equal(result.statusCode,200,result.body)
+  const route=data(result).items?.[0]??data(result)
+  assert.equal(route.ratingAverage,4);assert.equal(route.ratingCount,2);assert.equal(route.commentCount,0)
+  assert.equal(memory.calls.filter(c=>c.kind==='GetCommand'&&c.input.Key.sk==='COMMUNITY_SUMMARY').length,1)
+  assert(!memory.calls.some(c=>c.kind==='QueryCommand'&&String(c.input.ExpressionAttributeValues[':pk']).endsWith('#COMMENTS')))
+ }
+})
