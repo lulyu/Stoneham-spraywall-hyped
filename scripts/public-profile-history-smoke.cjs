@@ -17,6 +17,7 @@ const routes=[{id:'carjack-v3',name:'Carjack Fever V3',grade:'V7',familyId:'carj
     activityCalls++
     if(mode==='failure'&&section==='routes')return send(503,{error:'Temporary route history failure'})
     if(mode==='empty')return send(200,{items:[]})
+    if(mode==='short')return send(200,{items:(section==='sends'?sends:routes).slice(0,1)})
     if(url.searchParams.has('cursor'))return send(200,{items:[{id:'last',name:'A very long route name that wraps naturally with its grade',grade:'V10+'},{id:'last-hidden',name:'Last route',grade:'V2'}]})
     return send(200,{items:section==='sends'?sends:routes,nextCursor:'next-'+section})
    }
@@ -43,6 +44,7 @@ const routes=[{id:'carjack-v3',name:'Carjack Fever V3',grade:'V7',familyId:'carj
   await sendList.getByRole('link',{name:'Preach it (V6)',exact:true}).click();await page.waitForURL(/route=preach/)
   await page.goto(app+'/?route='+route.id);await page.getByRole('button',{name:'View profile: Alex Mohamed',exact:true}).last().click();await dialog.waitFor();await sendList.getByRole('link',{name:'Preach it (V6)',exact:true}).waitFor()
   await dialog.getByRole('button',{name:'Close profile',exact:true}).click()
+  mode='short';await buttons.first().click();await sendList.getByRole('link',{name:'Preach it (V6)',exact:true}).waitFor();await routeList.getByRole('link',{name:'Carjack Fever V3 (V7)',exact:true}).waitFor();assert.equal(await dialog.getByRole('button',{name:'More',exact:true}).count(),0);await dialog.getByRole('button',{name:'Close profile',exact:true}).click()
   mode='empty';await buttons.first().click();await sendList.getByText('No sends logged yet.',{exact:true}).waitFor();await routeList.getByText('No routes set yet.',{exact:true}).waitFor();await dialog.getByRole('button',{name:'Close profile',exact:true}).click()
   mode='failure';await buttons.first().click();await routeList.getByRole('alert').waitFor();mode='normal';await routeList.getByRole('button',{name:'Retry routes',exact:true}).click();await routeList.getByRole('link',{name:'Carjack Fever V3 (V7)',exact:true}).waitFor()
   assert.deepEqual(errors,[]);console.log('PASS: lazy public activity, two visual lines of comma-separated links per section, independent More/Less, latest route families, pagination, working route URLs, creator/comment entry points, empty/retry and responsive layout.')
