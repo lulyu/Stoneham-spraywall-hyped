@@ -1,3 +1,4 @@
+import RouteSends, { type Sender } from './RouteSends'
 import { useEffect, useRef, useState } from 'react'
 import { communityRequest, type CommunityData, type MyActivity, type Comment } from './community'
 import { signIn } from './auth'
@@ -19,6 +20,7 @@ export default function Community({ baseUrl, problemId, userId, onCommentCountCh
   const pendingComment = useRef<string | null>(null)
   const saving = useRef(false)
   const [reload, setReload] = useState(0)
+  const [justLogged, setJustLogged] = useState<Sender>()
   useEffect(() => {
     let live = true
     setLoading(true); setError('')
@@ -55,7 +57,8 @@ export default function Community({ baseUrl, problemId, userId, onCommentCountCh
     {data && <>
       {!userId ? <button className="ghost" onClick={() => void signIn().catch((e) => setError(e.message))}>Sign in to send, rate or comment</button> : <>
         <button className="primary" disabled={busy || !mine || mine.sent} onClick={() => void mutate(async () => {
-          const sent = await communityRequest<{ sentAt: string }>(baseUrl, path + '/sends', 'POST', undefined, true)
+          const sent = await communityRequest<{ sentAt: string; sender: Sender }>(baseUrl, path + '/sends', 'POST', undefined, true)
+          setJustLogged(sent.sender)
           setMine((previous) => ({ sent: true, sentAt: sent.sentAt, rating: previous?.rating ?? null, commentIds: previous?.commentIds ?? [] }))
         })}>{mine?.sent ? 'Send logged' : 'Log send'}</button>
         {mine?.sentAt && <p className="muted">Sent {new Date(mine.sentAt).toLocaleDateString()}</p>}
@@ -69,6 +72,7 @@ export default function Community({ baseUrl, problemId, userId, onCommentCountCh
           })}><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30"><path fill={(mine?.rating ?? 0) >= score ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3 1.2-6.9-5-4.9 6.9-1z" /></svg></button>)}</div>
         </div>
       </>}
+      <RouteSends key={problemId} baseUrl={baseUrl} problemId={problemId} justLogged={justLogged} />
       <h3>Comments</h3>
       {userId && <form onSubmit={(event) => { event.preventDefault(); void mutate(async () => {
         pendingComment.current ??= crypto.randomUUID()

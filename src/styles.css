@@ -269,3 +269,12 @@ body:has(.public-profile-dialog[open]) { overflow: hidden; }
   .has-active-route .home-actions { padding-bottom: 10px; }
   .active-route { padding-inline: 14px; }
 }
+
+.route-sends { margin-top: 14px; color: #aeb5a4; font-size: 13px; }
+.route-sends-row { display: flex; align-items: baseline; gap: 8px; position: relative; }
+.route-sends-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.6; }
+.route-sends-text strong, .route-sends-measure strong { color: #d4dacb; font-weight: 600; }
+.route-sends-row.is-expanded .route-sends-text { white-space: normal; overflow-wrap: anywhere; }
+.route-sends-measure-clip { position: absolute; visibility: hidden; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+.route-sends-measure { display: inline-block; width: max-content; white-space: nowrap; }
+.send-list-toggle { flex-shrink: 0; border: 0; background: transparent; color: #c9ff53; font: inherit; font-weight: 650; min-height: 44px; padding: 6px 2px; cursor: pointer; }

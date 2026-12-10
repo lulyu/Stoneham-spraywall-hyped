@@ -1,3 +1,4 @@
+import { listRouteSends, backfillRouteSends } from './routeSends'
 import { recordSeen, userOverview } from './adminUsers'
 import { logSend, listSends, rate, addComment, community, myActivity, changeComment, commentAuthorProfile } from './community'
 import { requireIdentity, requireEditor } from './auth'
@@ -80,6 +81,7 @@ export async function handler(event: APIGatewayProxyEventV2): Promise<APIGateway
       }
       if(path==='/v1/admin/community/backfill'&&method==='POST'){
         const input=parseJsonBody(event) as {problemId?:unknown}
+        if((input as {kind?:unknown})?.kind==='route-sends')return response(200,await backfillRouteSends(input))
         if(!input||typeof input.problemId!=='string'||input.problemId.length>128)throw new ApiError(400,'problemId is required')
         await requireProblem(input.problemId)
         return response(200,await initializeSummary(input.problemId))
@@ -129,9 +131,10 @@ export async function handler(event: APIGatewayProxyEventV2): Promise<APIGateway
     const communityPath = pathMatch(path, /^\/v1\/problems\/([^/]+)\/(community|my-activity|sends|rating|comments)$/)
     if (communityPath) {
       const [problemId, action] = communityPath
-      const identity = action === 'community' && method === 'GET' ? undefined : requireIdentity(event)
+      const identity = (action === 'community' || action === 'sends') && method === 'GET' ? undefined : requireIdentity(event)
       const problem = await requireProblem(problemId)
       if (method === 'GET' && action === 'community') return response(200, await community(problemId, event.queryStringParameters?.cursor))
+      if (method === 'GET' && action === 'sends') return response(200, await listRouteSends(problemId, event.queryStringParameters?.cursor))
       if (method === 'GET' && action === 'my-activity') return response(200, await myActivity(identity!.userId, problemId,event.queryStringParameters?.commentIds))
       if (method === 'POST' && action === 'sends') return response(200, await logSend(identity!.userId, problem))
       if (method === 'PATCH' && action === 'rating') return response(200, await rate(identity!.userId, problemId, parseJsonBody(event)))
