@@ -49,5 +49,7 @@ export type Problem = {
   revision?: number
   ownerId?: string
   hidden?: boolean
+  ratingAverage?: number | null
+  ratingCount?: number
   commentCount?: number
 }

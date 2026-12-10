@@ -1,3 +1,4 @@
+import { listRouteSends, backfillRouteSends } from './routeSends'
 import { recordSeen, userOverview } from './adminUsers'
 import { logSend, listSends, rate, addComment, community, myActivity, changeComment, commentAuthorProfile } from './community'
 import { requireIdentity, requireEditor } from './auth'
@@ -6,7 +7,7 @@ import {listModeration,moderationInput,setAccess,setVisibility} from './moderati
 import {initializeSummary} from './summaries'
 import { randomUUID } from 'node:crypto'
 import type { APIGatewayProxyEventV2, APIGatewayProxyStructuredResultV2 } from 'aws-lambda'
-import { listProblemVersions, removeProblem, createProblem, getProfile, updateProfile, listProblems, listOwnedProblems, requireProblem, updateProblem, upgradeDraft, createUpgrade, migrateWallPage, getCommentCount, withCommentCounts } from './db'
+import { listProblemVersions, removeProblem, createProblem, getProfile, updateProfile, listProblems, listOwnedProblems, requireProblem, updateProblem, upgradeDraft, createUpgrade, migrateWallPage, withCommunitySummaries } from './db'
 import type { Problem } from './model'
 import { parseProfile, parseCreateProblem, parseUpdateProblem } from './validation'
 import { ApiError, requireWallVersion, latestWall } from './walls'
@@ -80,6 +81,7 @@ export async function handler(event: APIGatewayProxyEventV2): Promise<APIGateway
       }
       if(path==='/v1/admin/community/backfill'&&method==='POST'){
         const input=parseJsonBody(event) as {problemId?:unknown}
+        if((input as {kind?:unknown})?.kind==='route-sends')return response(200,await backfillRouteSends(input))
         if(!input||typeof input.problemId!=='string'||input.problemId.length>128)throw new ApiError(400,'problemId is required')
         await requireProblem(input.problemId)
         return response(200,await initializeSummary(input.problemId))
@@ -129,9 +131,10 @@ export async function handler(event: APIGatewayProxyEventV2): Promise<APIGateway
     const communityPath = pathMatch(path, /^\/v1\/problems\/([^/]+)\/(community|my-activity|sends|rating|comments)$/)
     if (communityPath) {
       const [problemId, action] = communityPath
-      const identity = action === 'community' && method === 'GET' ? undefined : requireIdentity(event)
+      const identity = (action === 'community' || action === 'sends') && method === 'GET' ? undefined : requireIdentity(event)
       const problem = await requireProblem(problemId)
       if (method === 'GET' && action === 'community') return response(200, await community(problemId, event.queryStringParameters?.cursor))
+      if (method === 'GET' && action === 'sends') return response(200, await listRouteSends(problemId, event.queryStringParameters?.cursor))
       if (method === 'GET' && action === 'my-activity') return response(200, await myActivity(identity!.userId, problemId,event.queryStringParameters?.commentIds))
       if (method === 'POST' && action === 'sends') return response(200, await logSend(identity!.userId, problem))
       if (method === 'PATCH' && action === 'rating') return response(200, await rate(identity!.userId, problemId, parseJsonBody(event)))
@@ -155,7 +158,7 @@ export async function handler(event: APIGatewayProxyEventV2): Promise<APIGateway
       if(method!=='GET')return response(405,{error:'method not allowed'})
       latestWall(allProblemsPath[0],allProblemsPath[1])
       const page = await listProblems(allProblemsPath[0],allProblemsPath[1],undefined,event.queryStringParameters?.cursor)
-      return response(200, {...page, items: await withCommentCounts(page.items)})
+      return response(200, {...page, items: await withCommunitySummaries(page.items)})
     }
     const versionsPath=pathMatch(path,/^\/v1\/problems\/([^/]+)\/versions$/)
     if(versionsPath){
@@ -186,7 +189,7 @@ export async function handler(event: APIGatewayProxyEventV2): Promise<APIGateway
 
       if (method === 'GET') {
         const page = await listProblems(gymId, wallId, wallVersionId, event.queryStringParameters?.cursor)
-        return response(200, {...page, items: await withCommentCounts(page.items)})
+        return response(200, {...page, items: await withCommunitySummaries(page.items)})
       }
       if (method === 'POST') {
         const identity = requireIdentity(event)
@@ -211,7 +214,7 @@ export async function handler(event: APIGatewayProxyEventV2): Promise<APIGateway
     const problemPath = pathMatch(path, /^\/v1\/problems\/([^/]+)$/)
     if (problemPath) {
       const [problemId] = problemPath
-      if (method === 'GET') return response(200, {...await requireProblem(problemId), commentCount: await getCommentCount(problemId)})
+      if (method === 'GET') return response(200, (await withCommunitySummaries([await requireProblem(problemId)]))[0])
       if(method==='DELETE'){
         const input=parseJsonBody(event) as {revision?:unknown}
         if(!input||!Number.isSafeInteger(input.revision)||(input.revision as number)<1)throw new ApiError(400,'revision is required and must be a positive safe integer')

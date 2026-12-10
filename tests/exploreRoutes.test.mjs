@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {exploreRoutes, defaultExploreQuery, loadRouteRatings, readRating} from '../src/exploreRoutes.ts'
+import {exploreRoutes, defaultExploreQuery, ratingsFromProblems, readRating} from '../src/exploreRoutes.ts'
 const route=(id,grade,extra={})=>({id,grade,name:id,setter:'A',holds:[],createdAt:'2026-11-14',...extra})
 const ids=items=>items.map(item=>item.id)
 test('grade ordering is numeric, includes VB and V10+, and unknowns stay last',()=>{
@@ -26,17 +26,13 @@ test('newest uses creation date with deterministic ties and rejects malformed ra
  for(const value of [null,{}, {ratingAverage:0,ratingCount:1},{ratingAverage:5,ratingCount:-1},{ratingAverage:null,ratingCount:2},{ratingAverage:Infinity,ratingCount:1}])assert.equal(readRating(value),undefined)
  assert.deepEqual(readRating({ratingAverage:null,ratingCount:0}),{ratingAverage:null,ratingCount:0})
 })
-test('rating reads are public, bounded and isolated from individual failures',async()=>{
- let active=0,peak=0
- const controller=new AbortController()
- const result=await loadRouteRatings('https://example.com/',Array.from({length:10},(_,i)=>String(i)),controller.signal,async(url,options)=>{
-  assert(!options.headers);assert(options.signal);active++;peak=Math.max(peak,active)
-  await new Promise(resolve=>setTimeout(resolve,2));active--
-  if(String(url).includes('/2/'))return new Response('unavailable',{status:503})
-  return new Response(JSON.stringify({ratingAverage:4,ratingCount:3}))
- })
- assert.equal(result.ratings.size,9);assert.equal(result.failed,1);assert(peak<=4)
- controller.abort();let calls=0
- await loadRouteRatings('https://example.com',['remaining'],controller.signal,async()=>{calls++;throw Error()})
- assert.equal(calls,0)
+test('list summaries supply ratings immediately without per-route requests',()=>{
+ const items=[route('rated','V3',{ratingAverage:4.5,ratingCount:2}),route('unrated','V4',{ratingAverage:null,ratingCount:0}),route('missing','V5')]
+ const ratings=ratingsFromProblems(items)
+ assert.deepEqual(ratings.get('rated'),{ratingAverage:4.5,ratingCount:2})
+ assert.deepEqual(ratings.get('unrated'),{ratingAverage:null,ratingCount:0})
+ assert(!ratings.has('missing'))
+ const refreshed=ratingsFromProblems([{...items[0],ratingAverage:5,ratingCount:3}])
+ assert.equal(refreshed.get('rated').ratingAverage,5)
+ assert.equal(ratings.get('rated').ratingAverage,4.5)
 })

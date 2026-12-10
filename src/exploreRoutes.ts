@@ -42,22 +42,12 @@ export function exploreRoutes(items: Problem[], query: ExploreQuery, ratings: Re
   })
 }
 
-/** Public summaries; a failed rating never removes a route from Explore. */
-export async function loadRouteRatings(base: string, ids: string[], signal: AbortSignal, fetcher: typeof fetch = fetch) {
+/** Ratings arrive with route data; this performs no network requests. */
+export function ratingsFromProblems(items: readonly Problem[]) {
   const ratings = new Map<string, RouteRating>()
-  let next = 0, failed = 0
-  await Promise.all(Array.from({length: Math.min(4, ids.length)}, async () => {
-    while (next < ids.length && !signal.aborted) {
-      const id = ids[next++]
-      try {
-        const response = await fetcher(base.replace(/\/+$/, '') + '/v1/problems/' + encodeURIComponent(id) + '/community',
-          {signal: AbortSignal.any([signal, AbortSignal.timeout(15000)])})
-        if (!response.ok) throw new Error('Could not load rating.')
-        const rating = readRating(await response.json())
-        if (!rating) throw new Error('Invalid rating.')
-        ratings.set(id, rating)
-      } catch { if (!signal.aborted) failed++ }
-    }
-  }))
-  return {ratings, failed}
+  for (const item of items) {
+    const rating = readRating(item)
+    if (rating) ratings.set(item.id, rating)
+  }
+  return ratings
 }

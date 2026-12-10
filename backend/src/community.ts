@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { GetCommand, PutCommand, QueryCommand } from '@aws-sdk/lib-dynamodb'
+import { GetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb'
 import { getProfile, getCommentCount } from './db'
 import {client,tableName} from './storage'
 import {getSummary,summaryWrite,commit,isConflict} from './summaries'
@@ -17,18 +17,6 @@ const sendView = (r: Item) => ({
 })
 async function get(Key: { pk: string; sk: string }) {
   return (await client.send(new GetCommand({ TableName: tableName, Key, ConsistentRead: true }))).Item
-}
-async function createOnce(item: Item) {
-  try {
-    await client.send(new PutCommand({ TableName: tableName, Item: item, ConditionExpression: 'attribute_not_exists(pk)' }))
-    return item
-  } catch (e) {
-    if ((e as { name?: string }).name !== 'ConditionalCheckFailedException') throw e
-    const previous = await get({ pk: item.pk, sk: item.sk })
-    if (!previous || previous.userId !== item.userId) throw new ApiError(409, 'request id already used')
-    if (previous.deleted) throw new ApiError(410, 'comment was deleted')
-    return previous
-  }
 }
 function cursor(value: string | undefined, partition: string, pk: string, prefix: string) {
   if (!value) return undefined
@@ -49,14 +37,7 @@ async function page(partition: string, pk: string, prefix: string, after?: strin
   }))
   return { rows: result.Items ?? [], nextCursor: result.LastEvaluatedKey ? Buffer.from(JSON.stringify(result.LastEvaluatedKey)).toString('base64url') : undefined }
 }
-export async function logSend(userId: string, problem: Problem) {
-  const sentAt = new Date().toISOString()
-  return sendView(await createOnce({
-    ...sendKey(userId, problem.id), entityType: 'send', userId, problemId: problem.id,
-    name: problem.name, grade: problem.grade, setter: problem.setter, sentAt,
-    gsi1pk: userKey(userId) + '#SENDS', gsi1sk: sentAt + '#' + problem.id,
-  }))
-}
+export { logSend } from './routeSends'
 export async function listSends(userId: string, after?: string) {
   const result = await page(userKey(userId) + '#SENDS', userKey(userId), 'SEND#', after)
   return { items: result.rows.map(sendView), nextCursor: result.nextCursor }

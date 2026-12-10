@@ -29,13 +29,14 @@ const wallPk = (gymId:string,wallId:string) => `GYM#${gymId}#WALL#${wallId}`
 
 export async function getCommentCount(problemId:string) { return (await getSummary(problemId)).commentCount }
 
-export async function withCommentCounts(problems: Problem[]): Promise<Problem[]> {
+export async function withCommunitySummaries(problems: Problem[]): Promise<Problem[]> {
   const result = [...problems]
   let next = 0
   await Promise.all(Array.from({length: Math.min(8, problems.length)}, async () => {
     while (next < problems.length) {
       const index = next++
-      result[index] = {...problems[index], commentCount: await getCommentCount(problems[index].id)}
+      const summary = await getSummary(problems[index].id)
+      result[index] = {...problems[index], commentCount: summary.commentCount, ratingCount: summary.ratingCount, ratingAverage: summary.ratingCount ? summary.ratingTotal / summary.ratingCount : null}
     }
   }))
   return result
