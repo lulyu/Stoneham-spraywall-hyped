@@ -20,6 +20,12 @@
       "Type": "String",
       "AllowedPattern": "arn:aws:secretsmanager:.*",
       "Description": "Secrets Manager secret ARN with a client_secret JSON key"
+    },
+    "AdditionalOrigin": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "^$|^https://[a-z0-9.-]+(?::[0-9]+)?$",
+      "Description": "Optional additional production HTTPS origin; preserves the original AllowedOrigin."
     }
   },
   "Resources": {
@@ -219,11 +225,24 @@
         },
         "ProtocolType": "HTTP",
         "CorsConfiguration": {
-          "AllowOrigins": [
-            {
-              "Ref": "AllowedOrigin"
-            }
-          ],
+          "AllowOrigins": {
+            "Fn::If": [
+              "HasAdditionalOrigin",
+              [
+                {
+                  "Ref": "AllowedOrigin"
+                },
+                {
+                  "Ref": "AdditionalOrigin"
+                }
+              ],
+              [
+                {
+                  "Ref": "AllowedOrigin"
+                }
+              ]
+            ]
+          },
           "AllowHeaders": [
             "content-type",
             "authorization"
@@ -404,16 +423,42 @@
         "SupportedIdentityProviders": [
           "Google"
         ],
-        "CallbackURLs": [
-          {
-            "Fn::Sub": "${AllowedOrigin}/"
-          }
-        ],
-        "LogoutURLs": [
-          {
-            "Fn::Sub": "${AllowedOrigin}/"
-          }
-        ],
+        "CallbackURLs": {
+          "Fn::If": [
+            "HasAdditionalOrigin",
+            [
+              {
+                "Fn::Sub": "${AllowedOrigin}/"
+              },
+              {
+                "Fn::Sub": "${AdditionalOrigin}/"
+              }
+            ],
+            [
+              {
+                "Fn::Sub": "${AllowedOrigin}/"
+              }
+            ]
+          ]
+        },
+        "LogoutURLs": {
+          "Fn::If": [
+            "HasAdditionalOrigin",
+            [
+              {
+                "Fn::Sub": "${AllowedOrigin}/"
+              },
+              {
+                "Fn::Sub": "${AdditionalOrigin}/"
+              }
+            ],
+            [
+              {
+                "Fn::Sub": "${AllowedOrigin}/"
+              }
+            ]
+          ]
+        },
         "AccessTokenValidity": 15,
         "IdTokenValidity": 15,
         "RefreshTokenValidity": 30,
@@ -934,6 +979,20 @@
       "Value": {
         "Fn::Sub": "https://${UserDomain}.auth.${AWS::Region}.amazoncognito.com"
       }
+    }
+  },
+  "Conditions": {
+    "HasAdditionalOrigin": {
+      "Fn::Not": [
+        {
+          "Fn::Equals": [
+            {
+              "Ref": "AdditionalOrigin"
+            },
+            ""
+          ]
+        }
+      ]
     }
   }
 }
