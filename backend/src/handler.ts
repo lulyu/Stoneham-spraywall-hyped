@@ -1,6 +1,7 @@
+import { publicActivity } from './publicActivity'
 import { listRouteSends, backfillRouteSends } from './routeSends'
 import { recordSeen, userOverview } from './adminUsers'
-import { logSend, listSends, rate, addComment, community, myActivity, changeComment, commentAuthorProfile } from './community'
+import { logSend, listSends, rate, addComment, community, myActivity, changeComment, commentAuthorProfile, publicCommentAuthor } from './community'
 import { requireIdentity, requireEditor } from './auth'
 import {guardWrite,RateLimitError} from './guardrails'
 import {listModeration,moderationInput,setAccess,setVisibility} from './moderation'
@@ -110,6 +111,7 @@ export async function handler(event: APIGatewayProxyEventV2): Promise<APIGateway
       if (method !== 'GET') return response(405, { error: 'method not allowed', requestId })
       const problem = await requireProblem(creatorProfilePath[0])
       if (!problem.ownerId) throw new ApiError(404, 'Creator profile is unavailable for this route')
+      if(event.queryStringParameters?.section)return response(200,await publicActivity(problem.ownerId,event.queryStringParameters.section,path,event.queryStringParameters.cursor))
       const profile = await getProfile(problem.ownerId)
       return response(200, { displayName: profile.displayName || 'Climber', bio: profile.bio })
     }
@@ -117,6 +119,10 @@ export async function handler(event: APIGatewayProxyEventV2): Promise<APIGateway
     if (commentProfilePath) {
       if (method !== 'GET') return response(405, { error: 'method not allowed', requestId })
       await requireProblem(commentProfilePath[0])
+      if(event.queryStringParameters?.section){
+        const comment = await publicCommentAuthor(commentProfilePath[0],commentProfilePath[1])
+        return response(200,await publicActivity(comment.userId,event.queryStringParameters.section,path,event.queryStringParameters.cursor))
+      }
       return response(200, await commentAuthorProfile(commentProfilePath[0], commentProfilePath[1]))
     }
     const commentPath = pathMatch(path, /^\/v1\/problems\/([^/]+)\/comments\/([^/]+)$/)

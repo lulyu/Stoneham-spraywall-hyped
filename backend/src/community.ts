@@ -125,10 +125,14 @@ export async function changeComment(userId:string,problemId:string,id:string,inp
  throw new ApiError(409,'Comment changed; please retry.')
 }
 
-export async function commentAuthorProfile(problemId: string, commentId: string) {
+export async function publicCommentAuthor(problemId: string, commentId: string) {
   const comment = await get({ pk: problemKey(problemId), sk: 'COMMENT#' + commentId })
   if (!comment || comment.deleted || comment.hidden || typeof comment.userId !== 'string' || !comment.userId)
     throw new ApiError(404, 'Comment author profile is unavailable')
+  return comment
+}
+export async function commentAuthorProfile(problemId: string, commentId: string) {
+  const comment = await publicCommentAuthor(problemId, commentId)
   const profile = await getProfile(comment.userId)
   return { displayName: profile.displayName || comment.author || 'Climber', bio: profile.bio }
 }

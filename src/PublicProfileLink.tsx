@@ -1,3 +1,4 @@
+import PublicProfileActivity from './PublicProfileActivity'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { UserProfile } from './profile'
 
@@ -43,6 +44,10 @@ export default function PublicProfileLink({ baseUrl, path, name }: { baseUrl: st
     }}>
       <div className="public-profile-heading"><h2 id={titleId}>{displayName}</h2><button className="ghost small" aria-label="Close profile" onClick={() => setOpen(false)}>✕</button></div>
       {loading ? <p className="muted" role="status">Loading profile…</p> : error ? <div role="alert"><p>{error}</p><button className="ghost small" onClick={() => setAttempt((previous) => previous + 1)}>Retry profile</button></div> : <p className="public-profile-bio">{profile?.bio || 'No bio yet.'}</p>}
+      {open && profile && !error && <>
+        <PublicProfileActivity key={path + ':sends'} baseUrl={baseUrl} path={path} section="sends" />
+        <PublicProfileActivity key={path + ':routes'} baseUrl={baseUrl} path={path} section="routes" />
+      </>}
     </dialog>
   </>
 }
