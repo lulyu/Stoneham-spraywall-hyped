@@ -1,9 +1,11 @@
 # Sends and routes in public profiles
 
 Creator and comment-author profile dialogs show Sends and Routes below the bio.
-Each section initially renders at most two single-line route links, formatted as
-`Route name (V grade)`, with an independent More/Less toggle. Expanded lists can
-load additional pages. Long names truncate while grades remain visible. Links
+Each section displays comma-separated inline route links, formatted as
+`Route name (V grade)`, and initially takes at most two visual lines, with an
+independent More/Less toggle. Expanded lists can
+load additional pages. Long names wrap within the paragraph. Fully clipped links are excluded from
+keyboard navigation and the accessibility tree until expanded. Links
 use the current site's base path and `?route=<id>` so route-version selection
 continues to choose the appropriate current/historical wall.
 
@@ -47,7 +49,7 @@ records, stale ownership, deleted sends, source visibility and private endpoint
 protection. Existing profile APIs retain their original response shape.
 
 `scripts/public-profile-history-smoke.cjs` uses isolated fixtures to verify two
-initial links, independent expansion, latest-family grouping, pagination, route
+initial visual lines, independent expansion, latest-family grouping, pagination, route
 URL navigation, creator/comment entry points, empty/error/retry behavior and
 widths 320/390/980. Preview screenshots show simulated activity, not a production
 account's actual send history. No production deployment or data changes are part

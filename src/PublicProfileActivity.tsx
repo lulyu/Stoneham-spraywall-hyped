@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { communityRequest } from './community'
 type Entry = { id: string; name: string; grade: string; familyId?: string; version?: number }
 type Page = { items: Entry[]; nextCursor?: string }
@@ -23,17 +23,34 @@ export default function PublicProfileActivity({ baseUrl, path, section }: { base
     if (!previous || (item.version || 1) > (previous.version || 1)) families.set(key, item)
   }
   const items = section === 'routes' ? [...families.values()] : page.items
+  const text = useRef<HTMLParagraphElement>(null)
+  const [overflow, setOverflow] = useState(false), [visibleLinks, setVisibleLinks] = useState(0)
+  const itemKey = JSON.stringify(items)
+  useLayoutEffect(() => {
+    const element = text.current
+    if (!element) return
+    const measure = () => {
+      const lineHeight = parseFloat(getComputedStyle(element).lineHeight)
+      const bottom = element.getBoundingClientRect().top + lineHeight * 2
+      setOverflow(element.scrollHeight > lineHeight * 2 + 1)
+      setVisibleLinks(expanded ? element.querySelectorAll('a').length : [...element.querySelectorAll('a')].filter(link => [...link.getClientRects()].some(rect => rect.top < bottom - 1)).length)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [itemKey, expanded])
   const title = section === 'sends' ? 'Sends' : 'Routes'
   return <section className="public-profile-activity" aria-label={title}>
     <div className="public-profile-activity-heading"><h3>{title}</h3>
-      {(items.length > 2 || page.nextCursor || expanded) && <button className="profile-activity-toggle" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(value => !value)}>{expanded ? 'Less' : 'More'}</button>}
+      {(overflow || page.nextCursor || expanded) && <button className="profile-activity-toggle" aria-expanded={expanded} aria-controls={id} onClick={() => setExpanded(value => !value)}>{expanded ? 'Less' : 'More'}</button>}
     </div>
     {busy && !page.items.length && <p className="muted" role="status">Loading {section}…</p>}
     {error && <p className="error-message" role="alert">{error} <button className="ghost small" disabled={busy} onClick={() => setReload(value => value + 1)}>Retry {section}</button></p>}
     {!busy && !error && !page.items.length && <p className="muted">{page.nextCursor ? 'More activity available.' : section === 'sends' ? 'No sends logged yet.' : 'No routes set yet.'}</p>}
-    <ul id={id} className="public-profile-route-links">{(expanded ? items : items.slice(0, 2)).map(item => <li key={item.id}>
-      <a href={import.meta.env.BASE_URL + '?route=' + encodeURIComponent(item.id)} title={item.name + ' (' + item.grade + ')'}><span className="profile-route-name">{item.name}</span><span className="profile-route-grade">({item.grade})</span></a>
-    </li>)}</ul>
+    <p ref={text} id={id} className={`public-profile-route-links ${expanded ? 'is-expanded' : ''}`}>{items.map((item, index) => <span key={item.id} aria-hidden={!expanded && index >= visibleLinks ? true : undefined}>
+      {index > 0 && ', '}<a tabIndex={!expanded && index >= visibleLinks ? -1 : undefined} href={import.meta.env.BASE_URL + '?route=' + encodeURIComponent(item.id)} title={item.name + ' (' + item.grade + ')'}>{item.name} <span className="profile-route-grade">({item.grade})</span></a>
+    </span>)}</p>
     {expanded && page.nextCursor && <button className="ghost small" disabled={busy} onClick={async () => {
       if (pending.current) return
       const generation = sequence.current
