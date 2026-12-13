@@ -22,6 +22,20 @@ CROP_WIDTH, CROP_HEIGHT = 2431, 1838
 CONFIG = 'configs/sam2.1/sam2.1_hiera_s.yaml'
 
 
+def public_origin(value):
+    """An explicit external origin supports proxies that rewrite the Host header."""
+    parsed = urlparse(value)
+    try:
+        _ = parsed.port
+    except ValueError as error:
+        raise argparse.ArgumentTypeError('Public origin has an invalid port.') from error
+    if (parsed.scheme not in ('http', 'https') or not parsed.hostname or
+            parsed.username is not None or parsed.password is not None or
+            parsed.path not in ('', '/') or parsed.query or parsed.fragment):
+        raise argparse.ArgumentTypeError('Use an HTTP(S) origin without credentials, path, query or fragment.')
+    return f'{parsed.scheme}://{parsed.netloc}'
+
+
 def number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
@@ -223,6 +237,7 @@ class Annotator:
 class Handler(SimpleHTTPRequestHandler):
     annotator: Annotator
     access_key: str | None = None
+    public_origin: str | None = None
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT / 'dist'), **kwargs)
@@ -320,7 +335,9 @@ class Handler(SimpleHTTPRequestHandler):
             return
         # Same-origin browser requests only. No permissive CORS on this local tool.
         origin = self.headers.get('Origin')
-        if origin and urlparse(origin).netloc != self.headers.get('Host'):
+        same_origin = (origin == self.public_origin if self.public_origin else
+                       not origin or urlparse(origin).netloc == self.headers.get('Host'))
+        if origin and not same_origin:
             return self.json(403, dict(error='Use the annotator page on the same origin.'))
         try:
             size = int(self.headers.get('Content-Length', '0'))
@@ -407,8 +424,10 @@ def main():
     parser.add_argument('--storage', type=Path, default=ROOT / 'artifacts/full-wall-annotations/holds.json')
     parser.add_argument('--seed', type=Path, default=ROOT / 'src/data/polygons/holds.json', help='Initialize empty working storage from this file; never overwrites existing work.')
     parser.add_argument('--access-key-file', type=Path, help='Optional private session key file for HTTPS preview access.')
+    parser.add_argument('--public-origin', type=public_origin, help='Exact external HTTP(S) origin when a trusted preview proxy rewrites Host; forwarded headers are not trusted.')
     parser.add_argument('--threads', type=int, default=4)
     args = parser.parse_args()
+    Handler.public_origin = args.public_origin
     if not args.checkpoint and not args.review_only:
         parser.error('Supply --checkpoint for SAM2, or --review-only --rescan-session DIRECTORY.')
     if args.review_only and not args.rescan_session:
