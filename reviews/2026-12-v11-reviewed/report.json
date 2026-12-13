@@ -1,0 +1,10 @@
+{
+  "sessionId": "142360be55e7a4f3d970cad0f04266a9d5dcebef2f7447b9b6da17c76d306bd6",
+  "publishable": false,
+  "status": "needs-review",
+  "qaFailures": [
+    "assistant-identity-review-pending",
+    "assistant-boundary-review-pending",
+    "new-hold-search-pending"
+  ]
+}

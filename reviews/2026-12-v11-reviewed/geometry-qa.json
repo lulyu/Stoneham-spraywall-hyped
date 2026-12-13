@@ -1,0 +1,13 @@
+{
+  "activeHoldCount": 885,
+  "uniqueIdCount": 885,
+  "minimumNewPhotoCoverage": 1.0,
+  "holdsBelow99PercentCoverage": [],
+  "nearIdenticalPolygons": [],
+  "retainedPreviousIds": 746,
+  "freshIds": 139,
+  "removedPreviousIds": 116,
+  "visuallyChangedPositionsRetainingOldId": [
+    "manual-98bc09a54e82"
+  ]
+}

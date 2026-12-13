@@ -1,0 +1,43 @@
+{
+  "publishable": false,
+  "sourceCheckpointUnmodified": true,
+  "sourceHistoryEvents": 1008,
+  "assistantHistoryEvents": 4,
+  "corrections": [
+    {
+      "previousId": "manual-98bc09a54e82",
+      "newId": "new-v11-39b5958b4ade2b",
+      "reason": "The previous elongated red hold is replaced by a yellow pocket.",
+      "evidence": "retained-suspects.jpg; identity-check.jpg"
+    },
+    {
+      "previousId": "manual-380d0b0a3c2f",
+      "newId": "new-v11-378eeaac4566cd",
+      "reason": "The previous brown hold is replaced by a blue textured ring.",
+      "evidence": "retained-suspects.jpg; identity-check.jpg"
+    }
+  ],
+  "retainedPreviousIds": 744,
+  "freshIds": 141,
+  "removedPreviousIds": 118,
+  "unresolvedVisualChecks": [
+    {
+      "id": "manual-a783c4e9db80",
+      "reason": "Purple hold appears turned or replaced; verify physical identity and orientation."
+    },
+    {
+      "id": "scan-ec341f94-207a-49b5-bd52-eeff7660b543",
+      "reason": "Purple hold appears turned or replaced; verify physical identity and orientation."
+    },
+    {
+      "id": "scan-055a9324-21c8-4a71-ba70-a0c18996d557",
+      "reason": "Green hold may have rotated; distinguish physical movement from viewpoint change."
+    },
+    {
+      "id": "sam2-auto-0294",
+      "reason": "Small orange hold contour/orientation differs; inspect before changing its identity."
+    }
+  ],
+  "evidence": "retained-suspects.jpg",
+  "publicationReady": false
+}

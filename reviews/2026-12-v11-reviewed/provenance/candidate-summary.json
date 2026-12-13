@@ -1,0 +1,17 @@
+{
+  "candidateVersion": "2026-12-v11",
+  "referenceVersion": "2026-11-v10",
+  "publishable": false,
+  "acceptedHoldCount": 0,
+  "pendingInherited": 862,
+  "inheritedPromptCount": 862,
+  "inheritedDraftCount": 816,
+  "supplementalDraftCount": 116,
+  "totalDraftCount": 932,
+  "unusableInheritedPromptCount": 43,
+  "identityReviewRequiredCount": 123,
+  "invalidModelContoursExcluded": 1,
+  "imageSha256": "3d175442ab8ff401a583f4c69cfca74576493379ac750335d77fc6a09ee82d5b",
+  "reviewSessionId": "142360be55e7a4f3d970cad0f04266a9d5dcebef2f7447b9b6da17c76d306bd6",
+  "productionChanged": false
+}

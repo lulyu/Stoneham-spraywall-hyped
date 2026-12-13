@@ -1,0 +1,9 @@
+[
+  {
+    "id": "sam2-v5-a560dbcb10282f",
+    "oldHoldIds": [
+      "scan-611b55ea-06df-4b00-ba05-4263d5d18e21"
+    ],
+    "error": "Polygon edges cross. Move or undo a vertex."
+  }
+]
