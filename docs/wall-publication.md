@@ -1,7 +1,7 @@
 # Wall publication, route compatibility and Upgrade
 
 The current physical wall is `2026-12-v11`. The homepage uses its reviewed image
-and 885 polygons. Explore lists all routes for the wall, including outdated ones.
+and [936 reviewed polygons](../reviews/2026-12-v11-recheck/README.md). Explore lists all routes for the wall, including outdated ones.
 The footer's Browse wall history links retain access to earlier wall images, including v8 and v7.
 
 The [v8 publication record](../reviews/2026-11-v8-publication/README.md) records

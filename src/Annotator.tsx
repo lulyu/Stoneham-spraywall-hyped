@@ -335,10 +335,21 @@ export default function Annotator({ review }: { review?: ReviewController }) {
     setCandidates([{ kind: 'hold', center, polygon: manualPoints }]); setCandidateIndex(0); setManualPoints([]); setTool('vertex')
   }
   const pending = review?.data.entries.filter(entry => entry.status === 'inherited-unreviewed') ?? []
+  const newSuggestions = pendingModel.filter(p => p.newLocation)
+  const lastNewSuggestion = useRef('')
   const nextPending = () => {
     const covered = pending.filter(entry => entry.observed && entry.coverageFraction >= .99)
     const queue = covered.length ? covered : pending
-    if (!queue.length) return
+    if (!queue.length) {
+      if (!newSuggestions.length) return
+      const all = review?.assets.proposals?.proposals ?? []
+      const index = all.findIndex(p => p.id === (suggestionId || lastNewSuggestion.current))
+      const next = newSuggestions.find(p => all.indexOf(p) > index) ?? newSuggestions[0]
+      lastNewSuggestion.current = next.id
+      setComparison('new')
+      reviewSuggestion(next)
+      return
+    }
     const index = queue.findIndex(entry => entry.hold.id === selectedId)
     const entry=queue[(index + 1) % queue.length]
     setComparison('new');editHold(entry.hold)
@@ -378,7 +389,7 @@ export default function Annotator({ review }: { review?: ReviewController }) {
         </div>
         <p className="annotation-hint">Saved on this browser after every decision. Reopen the same scan to resume. Export a backup before clearing browser data.</p>
         </details>
-        <div className="review-counts"><span>{pending.length} pending</span><span>{review.data.entries.filter(confirmed).length} confirmed</span><span>{review.data.entries.filter(e => e.status === 'removed').length} removed</span></div>
+        <div className="review-counts"><span>{pending.length} inherited pending</span>{newSuggestions.length > 0 && <span>{newSuggestions.length} new suggestions</span>}<span>{review.data.entries.filter(confirmed).length} confirmed</span><span>{review.data.entries.filter(e => e.status === 'removed').length} removed</span></div>
         <fieldset className="annotation-tools"><legend>Compare wall</legend>
           {(['new', 'old', 'overlay'] as const).map(value => <button key={value} disabled={busy} aria-pressed={comparison === value} onClick={() => setComparison(value)}>{ { new: 'New scan', old: 'Old wall', overlay: 'Overlay' }[value]}</button>)}
         </fieldset>
@@ -444,7 +455,7 @@ export default function Annotator({ review }: { review?: ReviewController }) {
           {!review && saved.holds.map((hold) => <polygon key={hold.id} className={`annotation-saved ${coverConfirmed ? 'annotation-covered' : ''} ${selectedId === hold.id ? 'annotation-selected' : ''}`} points={points(hold.polygon)} style={coverConfirmed ? { fill: wallColors[hold.id] ?? 'rgb(170, 168, 162)', stroke: 'none' } : undefined} />)}
           {review && visibleEntries!.map(entry => <polygon key={entry.hold.id} className={`annotation-saved review-${entry.status} ${selectedId === entry.hold.id ? 'annotation-selected' : ''} ${coverConfirmed && confirmed(entry) ? 'annotation-covered' : ''}`} points={points(entry.hold.polygon)} style={{ strokeWidth: (selectedId === entry.hold.id ? 3 : 1.5) / view.scale, ...(['removed','dismissed'].includes(entry.status) ? { strokeDasharray: `${6/view.scale} ${4/view.scale}` } : {}), ...(coverConfirmed && confirmed(entry) ? { fill: wallColors[entry.hold.id] ?? 'rgb(170,168,162)', stroke: 'none' } : {}) }} />)}
           {manualPoints.length > 0 && <polyline className="annotation-preview" points={points(manualPoints)} />}
-          {showSuggestions && !coverConfirmed && (review ? pendingModel : pendingSuggestions).map((hold) => <polygon key={hold.id} className="annotation-suggestion" points={points(hold.polygon)} />)}
+          {showSuggestions && (!coverConfirmed || !!review) && (review ? pendingModel : pendingSuggestions).map((hold) => <polygon key={hold.id} className="annotation-suggestion" points={points(hold.polygon)} />)}
           {preview && <polygon className="annotation-preview" points={points(preview.polygon)} style={review ? { strokeWidth: 3/view.scale } : undefined} />}
           {review && tool === 'vertex' && preview && preview.polygon.map((point,index) => <circle key={index} className="annotation-vertex" cx={point[0]*WIDTH} cy={point[1]*HEIGHT} r={8/view.scale} />)}
           {box && <rect className="annotation-box" x={box[0] * WIDTH} y={box[1] * HEIGHT} width={(box[2] - box[0]) * WIDTH} height={(box[3] - box[1]) * HEIGHT} />}
@@ -457,7 +468,7 @@ export default function Annotator({ review }: { review?: ReviewController }) {
       </div>
       {review && <section className="review-quick-actions" aria-label="Quick hold review">
         <div className="review-quick-buttons">
-          <button disabled={busy || !pending.length} onClick={nextPending}>Next pending hold</button>
+          <button disabled={busy || (!pending.length && !newSuggestions.length)} onClick={nextPending}>Next pending hold</button>
           <button className="primary" disabled={busy || !canEdit || !preview || !!(selectedEntry && (['removed','dismissed'].includes(selectedEntry.status)))} onClick={()=>void accept()}>Confirm</button>
           <button disabled={!canChangeSelected} onClick={()=>void remove()}>Mark removed</button>
           <button disabled={!canReplace} title="Replace the selected old hold with this outline and a fresh ID" onClick={()=>void replacement()}>Mark replaced</button>
@@ -498,10 +509,10 @@ export default function Annotator({ review }: { review?: ReviewController }) {
       </section>}
       {review?.assets.proposals && <section className="annotation-library" aria-label="SAM2 proposals">
         <h2>SAM2 suggestions ({review.assets.proposals.proposals.length})</h2>
-        {pendingModel.some(p => p.newLocation) && <div className="new-hold-proposals">
+        {newSuggestions.length > 0 && <div className="new-hold-proposals">
           <h3>New hold positions</h3>
           <p>These suggestions have no old hold ID. Inspect each outline before adding it.</p>
-          {pendingModel.filter(p => p.newLocation).map((proposal,index) => <button key={proposal.id} disabled={busy || !canEdit} onClick={() => reviewSuggestion(proposal)}>Review new hold {index+1} · {proposal.score.toFixed(2)}</button>)}
+          {newSuggestions.map((proposal,index) => <button key={proposal.id} disabled={busy || !canEdit} onClick={() => reviewSuggestion(proposal)}>Review new hold {index+1} · {proposal.score.toFixed(2)}</button>)}
         </div>}
         <label className="annotation-inline"><input type="checkbox" checked={showSuggestions} onChange={event => setShowSuggestions(event.target.checked)} />Show SAM2 suggestions</label>
         <p>Cyan dashed outlines are inherited; orange outlines are SAM2 suggestions. Select an inherited hold, load its suggestion, then inspect and confirm a correction or replacement.</p>

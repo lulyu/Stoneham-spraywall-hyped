@@ -70,6 +70,11 @@ removal, and a high score is not proof of continued hold identity.
 
 ## 5. Supplement new and changed positions
 
+Run the [change-guided SAM2 and edge passes](wall-preannotation-experiment.md)
+on the unreviewed inherited bundle. Use the merged proposals to prepare a new
+review session. Inspect deferred candidates separately and check new positions
+even after the inherited queue reaches zero. Do not reuse earlier approvals.
+
 Inspect the whole wall, including sparse footholds, edges and spaces between old
 polygons. Prompt new locations separately and expose them as individual review
 suggestions, without assigning them an old accepted ID. Preserve old IDs for

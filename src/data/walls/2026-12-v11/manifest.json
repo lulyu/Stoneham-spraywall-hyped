@@ -5,15 +5,16 @@
   "wallId": "spray-wall-1",
   "image": "wall/versions/2026-12-v11/wall.jpg",
   "imageSha256": "3d175442ab8ff401a583f4c69cfca74576493379ac750335d77fc6a09ee82d5b",
-  "checkpointSha256": "f354971bbdece21589b9d2653526674c78ad2f0a6fde7463abc1ce7d95d9033b",
-  "sourceHumanCheckpointSha256": "32c22a9e648df23ad09632c82a63e8361f68196a4a89f8a8fda012664f73370a",
-  "sourceSessionId": "142360be55e7a4f3d970cad0f04266a9d5dcebef2f7447b9b6da17c76d306bd6",
-  "reviewRevision": 994,
+  "checkpointSha256": "8dc5225e22036be3aaf7fb46433cbeff2a2f1dbf88fdaa24bb815f82566cc8f2",
+  "sourceHumanCheckpointSha256": "bd67f3bec9c8c381c1d6d664ed9c9982b1b97936561062726eefdd44284dc296",
+  "sourceSessionId": "a0f0a221f6b55e20a7f6d3f180204196b3a9d8fe6ba03bc3f8a11284ed4a719a",
+  "reviewRevision": 1049,
   "reviewerKind": "human-and-assistant",
-  "holdCount": 885,
+  "holdCount": 936,
   "updatedAt": "2026-12-13",
   "publishedAt": "2026-12-14",
   "routeMigration": "hold-id-compatibility",
-  "reviewArchive": "reviews/2026-12-v11-reviewed",
-  "publicationRecord": "reviews/2026-12-v11-publication/README.md"
+  "reviewArchive": "reviews/2026-12-v11-recheck",
+  "publicationRecord": "reviews/2026-12-v11-publication/README.md",
+  "annotationRevision": 2
 }
