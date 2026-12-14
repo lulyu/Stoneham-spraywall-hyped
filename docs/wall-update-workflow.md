@@ -70,6 +70,9 @@ removal, and a high score is not proof of continued hold identity.
 
 ## 5. Supplement new and changed positions
 
+For optional offline comparisons, see the [change-guided SAM2 experiment](wall-preannotation-experiment.md).
+Keep its deferred candidates separate from reviewed geometry.
+
 Inspect the whole wall, including sparse footholds, edges and spaces between old
 polygons. Prompt new locations separately and expose them as individual review
 suggestions, without assigning them an old accepted ID. Preserve old IDs for
