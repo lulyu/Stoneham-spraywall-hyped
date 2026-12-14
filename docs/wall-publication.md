@@ -1,7 +1,7 @@
 # Wall publication, route compatibility and Upgrade
 
-The current physical wall is `2026-11-v10`. The homepage uses its reviewed image
-and 862 polygons. Explore lists all routes for the wall, including outdated ones.
+The current physical wall is `2026-12-v11`. The homepage uses its reviewed image
+and 885 polygons. Explore lists all routes for the wall, including outdated ones.
 The footer's Browse wall history links retain access to earlier wall images, including v8 and v7.
 
 The [v8 publication record](../reviews/2026-11-v8-publication/README.md) records
@@ -13,6 +13,10 @@ the assistant review attribution and the backend/migration/frontend release stat
 The [v10 publication record](../reviews/2026-11-v10-publication/README.md) records
 the final human review, explicitly attributed assistant identity reconciliation,
 and route migration verification.
+
+The [v11 publication record](../reviews/2026-12-v11-publication/README.md) records
+the final human review, five user-confirmed replacement/rotation IDs and
+the December 13 photo date displayed beneath the homepage wall.
 
 ## Publication gate
 
@@ -26,9 +30,9 @@ and route migration verification.
 
    ```sh
    node backend/scripts/publish-wall.mjs \
-     --function stoneham-spraywall-prod-api --version 2026-11-v10 --dry-run
+     --function stoneham-spraywall-prod-api --version 2026-12-v11 --dry-run
    node backend/scripts/publish-wall.mjs \
-     --function stoneham-spraywall-prod-api --version 2026-11-v10
+     --function stoneham-spraywall-prod-api --version 2026-12-v11
    ```
 
    The operator uses the normal AWS SDK credential chain and needs IAM permission
