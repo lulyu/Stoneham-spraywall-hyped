@@ -1,9 +1,25 @@
-# Change-guided preannotation experiment
+# Change-guided preannotation
 
-This is an offline comparison, not a publication step. The v10 to v11 pair
+Use this offline stage before human review. The v10 to v11 pair
 is a development set. Its reviewed polygons informed the choice of thresholds,
-and reviewers had access to the earlier proposals. Validate on the next wall
-before changing the default review workflow.
+and reviewers had access to the earlier proposals. Recheck performance on each new wall.
+
+## Prepare a new review
+
+Start from the unreviewed candidate_review bundle with explicit reference image
+and hold files. Set D to that bundle, M to the SAM2 checkpoint, O to an empty
+working directory and MANIFEST to the original candidate manifest. Run both
+change_scan commands shown below. Then run
+
+```sh
+python -m tools.wall_rescan.merge_change_scan "$D" "$O/changes.json" "$O/edges.json" "$O/runs.json" --review-output "$O/merged.json"
+python -m tools.wall_rescan.candidate_review --manifest "$MANIFEST" --proposals "$O/merged.json" --old-holds "$D/reference-holds.json" --reference "$D/reference.jpg" --output "$O/review"
+```
+
+Open the fresh review directory. The hybrid output includes prior supplemental
+prompts if supplied, otherwise it matches the automatic run. Identity warnings
+exclude risky inherited IDs from bulk confirmation. Inspect deferred.hybrid in
+runs.json separately for overlooked objects. The evaluator is only for archives.
 
 ## Replay
 

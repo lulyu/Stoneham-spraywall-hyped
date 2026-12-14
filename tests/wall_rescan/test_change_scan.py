@@ -4,7 +4,7 @@ import numpy as np
 
 from tools.wall_rescan.change_scan import change_points, edge_tiles, outline, tiles
 from tools.wall_rescan.evaluate_change_scan import evaluate, match
-from tools.wall_rescan.merge_change_scan import appearance_delta, identity_review, merge
+from tools.wall_rescan.merge_change_scan import appearance_delta, identity_review, merge, review_proposals
 
 
 SIZE = (400, 400)
@@ -88,6 +88,21 @@ class ChangeScanTests(unittest.TestCase):
         guess['evidence'].update(modelScore=.99, oldMaskIoU=.99)
         self.assertEqual(identity_review([old], [guess], diff), ['old'])
         self.assertEqual(identity_review([old], [], {'old': 0}), ['old'])
+
+    def test_review_handoff_keeps_risk_flags_and_clears_deferred_links(self):
+        base = dict(metadata=dict(imageSize=SIZE, hashes=dict(image='a'*64)),
+                    entries=[dict(oldHoldId=k, proposalId='stale', recommendation='possible-unchanged')
+                             for k in ['old', 'absent']])
+        coverage = np.ones(SIZE, np.uint8)
+        review = review_proposals(base, [inherited(), local()], ['old'], coverage, coverage*0)
+        self.assertFalse(review['publishable'])
+        self.assertEqual(review['entries'][0]['recommendation'], 'identity-review-required')
+        self.assertIsNone(review['entries'][1]['proposalId'])
+        suggestion = review['proposals'][1]
+        self.assertTrue(suggestion['newLocation'])
+        self.assertTrue(suggestion['id'].startswith('a'*16))
+        self.assertEqual(suggestion['evidence']['observedFraction'], 1)
+        self.assertEqual(base['entries'][0]['proposalId'], 'stale')
 
     def test_one_to_one_duplicate_penalty_and_reassignment(self):
         result = evaluate([local(), local()], [local()], set(), SIZE)

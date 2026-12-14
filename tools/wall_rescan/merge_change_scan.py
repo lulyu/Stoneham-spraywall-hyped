@@ -7,7 +7,7 @@ import cv2
 import numpy as np
 
 from tools.wall_rescan.change_scan import overlaps
-from tools.wall_rescan.sam2_refresh import digest, write
+from tools.wall_rescan.sam2_refresh import coverage_fraction, digest, write
 
 
 def appearance_delta(hold, reference, image):
@@ -85,13 +85,50 @@ def read_scan(path, expected, mode):
             for i, h in enumerate(data['candidates'])]
 
 
+def review_proposals(base, masks, priority, coverage, uncertainty):
+    """Adapt the merged run to candidate_review, without carrying over any approvals."""
+    size = base['metadata']['imageSize']
+    proposals = []
+    links = {}
+    for mask in masks:
+        if mask['oldHoldIds'] or mask.get('newLocation'):
+            item = mask
+        else:
+            poly = mask['polygon']
+            evidence = dict(modelScore=min(1., mask['score']),
+                            observedFraction=coverage_fraction(poly, coverage, size),
+                            uncertaintyFraction=coverage_fraction(poly, uncertainty, size))
+            item = dict(mask, id=base['metadata']['hashes']['image'][:16] + '-' + mask['id'],
+                        kind='hold', newLocation=True, evidence=evidence,
+                        center=np.mean(poly, axis=0).tolist())
+        proposals.append(item)
+        for key in mask['oldHoldIds']:
+            links[key] = mask['id']
+    entries = []
+    for entry in base['entries']:
+        key = entry['oldHoldId']
+        updated = dict(entry, proposalId=links.get(key))
+        if key in priority or key not in links:
+            updated['recommendation'] = 'identity-review-required'
+        entries.append(updated)
+    inherited = sum(bool(p['oldHoldIds']) for p in proposals)
+    meta = dict(base['metadata'], proposalCount=len(proposals), inheritedProposalCount=inherited,
+                supplementalProposalCount=len(proposals)-inherited, identityReviewRequiredCount=len(priority),
+                recommendations={r: sum(e['recommendation'] == r for e in entries)
+                                 for r in sorted({e['recommendation'] for e in entries})})
+    return dict(base, metadata=meta, entries=entries, proposals=proposals, publishable=False)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('folder', type=Path)
     parser.add_argument('changes', type=Path)
     parser.add_argument('edges', type=Path)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--review-output', type=Path, help='New proposals file for candidate_review')
     args = parser.parse_args()
+    if args.review_output and (args.review_output.exists() or args.review_output.resolve() == args.output.resolve()):
+        parser.error('Choose a separate new review output file')
     if args.output.exists():
         parser.error('Choose a new output file')
     folder = args.folder
@@ -119,6 +156,12 @@ def main():
                                   ('automatic', inherited, changes+edges),
                                   ('hybrid', previous, changes+edges)]:
         runs[label], deferred[label] = merge(drafts, masks, size, differences)
+    if args.review_output:
+        if digest(folder/'uncertainty.png') != meta['hashes']['uncertainty']:
+            raise ValueError('Uncertainty hash mismatch')
+        coverage = cv2.imread(str(folder/'coverage.png'), 0)
+        flags = cv2.imread(str(folder/'uncertainty.png'), 0) & 14
+        write(args.review_output, review_proposals(base, runs['hybrid'], priority, coverage, flags))
     write(args.output, dict(publishable=False, reviewRequired=True, metadata=expected,
                             identityReview=priority, runs=runs, deferred=deferred))
 
