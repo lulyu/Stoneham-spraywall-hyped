@@ -1,0 +1,44 @@
+{
+  "session": {
+    "scanId": "2026-12-v11-sam2-review",
+    "gymId": "stoneham-crg",
+    "wallId": "spray-wall-1",
+    "referenceVersion": "2026-11-v10",
+    "candidateVersion": "2026-12-v11",
+    "referenceImageSha256": "ab074cd9e5d0b20c9e6ecb7bf77a005f845c216623197e23ce9d3ab9300165af",
+    "referenceHoldsSha256": "e9f2389771067966215d2c7be69941d0cf5dff671c58a5711fd653e89af240ae",
+    "registeredImageSha256": "3d175442ab8ff401a583f4c69cfca74576493379ac750335d77fc6a09ee82d5b",
+    "coordinateFrame": {
+      "size": [
+        7292,
+        5514
+      ],
+      "orientation": "v10 canonical frame; EXIF-prepared source photos"
+    },
+    "sourceContents": [
+      {
+        "id": "IMG20261213143856.jpg",
+        "imageSha256": "a42751e4e669e79fc8a3fdc0de0546eadc8f730c284eda4dea4f7e1a64df0306"
+      },
+      {
+        "id": "IMG20261213143904.jpg",
+        "imageSha256": "97fc7b19f19c65a398986d126068120b2ed8a5874d1f099cf35ac215b3bcc409"
+      },
+      {
+        "id": "IMG20261213143911.jpg",
+        "imageSha256": "6f3468ada3a4a1d7bd13212d490932964519a7ac4ebe556a17d9bf317ceacf08"
+      }
+    ],
+    "compositionManifestSha256": "4e0e942fe67b40b5b52ef115d2b15c7a522148d4d5ec22940eba1365e3f32d62",
+    "sourceSessionId": "955a207d1d5a353f0dcac7999338f4ab6275ae13fe5a13945a03b47bd590e93e",
+    "candidateManifestSha256": "4838c3f59163fd9dd9d3d2e428b455c32c3451ae2524ea5765987b603d798ba2",
+    "coverageSha256": "9b005dd50ea279981c3a83087d09d702cd15e1d196be4436bde933664028cc88",
+    "uncertaintySha256": "44c88ac063babf839734c20af8cbdcf6673faad349edf69c851991a918a82d17",
+    "proposalsSha256": "9dbc7a19c4a4a975000f23c039c1c496bc5c009cc8905d4b598c57d50124bc9a",
+    "referenceFilledFraction": 0.018080964207997156,
+    "sessionId": "142360be55e7a4f3d970cad0f04266a9d5dcebef2f7447b9b6da17c76d306bd6"
+  },
+  "publishable": false,
+  "inputKind": "real-captures",
+  "imageFile": "wall_registered.jpg"
+}

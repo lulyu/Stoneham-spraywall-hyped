@@ -1,0 +1,18 @@
+{
+  "frontendTestFiles": 18,
+  "frontendBuild": "passed",
+  "backendTestFiles": 12,
+  "backendTypecheck": "passed",
+  "backendBuild": "passed",
+  "offlineRegistrationTests": 51,
+  "checkpointReplay": "both complete; 885 active holds; zero pending",
+  "mobileLifecycle": "passed",
+  "viewportWidths": [
+    320,
+    390,
+    980
+  ],
+  "dateCaption": "Wall updated \u00b7 Dec 13, 2026",
+  "backendArtifactSha256": "38a0417ed2d91430e5485049f1899a44223f8927628c5992a34251d00588cf9f",
+  "lambdaCodeSha256": "OKBBftLZFDDlSFBJ8YmaRCI/iSdijFmSo0JR0AWIz58="
+}

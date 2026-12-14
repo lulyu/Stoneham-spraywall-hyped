@@ -940,6 +940,7 @@ function App() {
         <WallViewer key={viewWall.id} wall={viewWall} mode={mode} draft={draft} activeProblem={activeProblem} onHoldTap={tapHold}
           debugPolygons={identity?.isAdmin && showAllPolygons ? debugHolds : []} showPolygonLabels={Boolean(identity?.isAdmin && showPolygonLabels)} showCropFocus={Boolean(identity?.isAdmin && showAllPolygons) && debugDataset === 'sam2'} highlightedHoldId={highlightedHoldId} />
       </section>
+      {viewWall.updatedAt && <p className="wall-updated">Wall updated · <time dateTime={viewWall.updatedAt}>{new Intl.DateTimeFormat('en-US', {month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(viewWall.updatedAt+'T00:00:00Z'))}</time></p>}
 
       {mode === 'set' ? (
         <section className="editor-sheet">

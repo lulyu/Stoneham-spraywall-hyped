@@ -1,0 +1,221 @@
+{
+  "status": "unreviewed-image-preview",
+  "referenceVersion": "2026-11-v10",
+  "referenceSHA256": "ab074cd9e5d0b20c9e6ecb7bf77a005f845c216623197e23ce9d3ab9300165af",
+  "candidateWallVersion": "2026-12-v11",
+  "size": [
+    7292,
+    5514
+  ],
+  "newObservationFraction": 0.9819190357920028,
+  "referenceFallbackFraction": 0.018080964207997156,
+  "fallback": "previous v10 image only where no new photo was sampled; source index 0",
+  "protectedHoldGroups": 514,
+  "selection": "graph-cut seam selection plus whole-hold and changed-region source guards; no RGB blending",
+  "alignment": "saved global homographies plus smooth bounded inverse corrections from unchanged inlier features; changed regions and uncertain bottom footholds excluded",
+  "localCorrectionMaxNativePixels": 12,
+  "sources": [
+    {
+      "sourceIndex": 1,
+      "file": "IMG20261213143856.jpg",
+      "sha256": "a42751e4e669e79fc8a3fdc0de0546eadc8f730c284eda4dea4f7e1a64df0306",
+      "sourceSize": [
+        3072,
+        4096
+      ],
+      "sourceToReference": [
+        [
+          1.2629712409626221,
+          -0.4845464556862837,
+          3918.2234467189514
+        ],
+        [
+          0.023283933960482468,
+          1.0362317219514254,
+          -40.100697519469854
+        ],
+        [
+          9.013614236039349e-06,
+          -8.001943651481707e-05,
+          1.0
+        ]
+      ],
+      "localCorrectionEnabled": true,
+      "correctionFitPoints": 283,
+      "correctionCheckPoints": 71,
+      "checkMedianBeforePx": 4.514254217992202,
+      "checkMedianAfterPx": 2.2822558222678326,
+      "checkP95BeforePx": 10.743523921246714,
+      "checkP95AfterPx": 7.366881575050657,
+      "exposureGainRGB": [
+        1.050314465408805,
+        1.060747663551402,
+        1.0592592592592593
+      ]
+    },
+    {
+      "sourceIndex": 2,
+      "file": "IMG20261213143904.jpg",
+      "sha256": "97fc7b19f19c65a398986d126068120b2ed8a5874d1f099cf35ac215b3bcc409",
+      "sourceSize": [
+        3072,
+        4096
+      ],
+      "sourceToReference": [
+        [
+          1.1136517483597121,
+          -0.21178470448128667,
+          1234.9225361452495
+        ],
+        [
+          -0.0033387390606372663,
+          0.9545812437241775,
+          172.62766387105677
+        ],
+        [
+          -2.8591547323367627e-07,
+          -7.266341475340844e-05,
+          1.0
+        ]
+      ],
+      "localCorrectionEnabled": true,
+      "correctionFitPoints": 197,
+      "correctionCheckPoints": 49,
+      "checkMedianBeforePx": 4.196720328112371,
+      "checkMedianAfterPx": 3.485716828654558,
+      "checkP95BeforePx": 9.709481205869828,
+      "checkP95AfterPx": 8.919666226566093,
+      "exposureGainRGB": [
+        1.0119760479041917,
+        1.0254777070063694,
+        1.0430622009569377
+      ]
+    },
+    {
+      "sourceIndex": 3,
+      "file": "IMG20261213143911.jpg",
+      "sha256": "6f3468ada3a4a1d7bd13212d490932964519a7ac4ebe556a17d9bf317ceacf08",
+      "sourceSize": [
+        3072,
+        4096
+      ],
+      "sourceToReference": [
+        [
+          1.0951987913836503,
+          -0.09066768465340792,
+          -84.42878808259539
+        ],
+        [
+          -0.01825840261973227,
+          0.935330362530127,
+          211.37074630779853
+        ],
+        [
+          -2.3290585813933564e-06,
+          -7.000029110788848e-05,
+          1.0
+        ]
+      ],
+      "localCorrectionEnabled": true,
+      "correctionFitPoints": 253,
+      "correctionCheckPoints": 63,
+      "checkMedianBeforePx": 3.7996805373300657,
+      "checkMedianAfterPx": 2.4724932343101567,
+      "checkP95BeforePx": 9.79168682246103,
+      "checkP95AfterPx": 9.30859363763613,
+      "exposureGainRGB": [
+        1.0195121951219512,
+        1.0408163265306123,
+        1.055299539170507
+      ]
+    }
+  ],
+  "wallSHA256": "3d175442ab8ff401a583f4c69cfca74576493379ac750335d77fc6a09ee82d5b",
+  "elapsedSeconds": 39.4,
+  "limitations": [
+    "Local alignment checks use descriptor correspondences, not independent surveyed landmarks.",
+    "Protruding holds retain some viewpoint/parallax differences.",
+    "The old 862 polygons are reference geometry only, not approved geometry for this preview.",
+    "Physical changes were not warped away or filled with old wall pixels.",
+    "Source-index 0 is old edge fill, not a new observation."
+  ],
+  "kickboardSourcePolicy": {
+    "startY": 0.925,
+    "xBoundaries": [
+      0.35,
+      0.66
+    ],
+    "sourceIndices": [
+      3,
+      2,
+      1
+    ],
+    "reason": "contiguous single-photo kickboard segments, with seams in blank gaps; old silhouette guards caused clipping under kickboard parallax"
+  },
+  "supersedesImageSHA256": "c333dddd6941e9feb3347eae3dc1434751c9d0904b99d20520c63367a2a4a1b7",
+  "coherentCenterPolicy": {
+    "sourceIndex": 2,
+    "initialRect": [
+      0.37,
+      0.03,
+      0.65,
+      0.925
+    ],
+    "expansion": "eight passes over complete inherited silhouettes with 10 native pixel margin",
+    "reason": "dense middle-region patches and overlapping changed-region rectangles caused shape seams"
+  },
+  "blueHoldSourceGuard": {
+    "sourceIndex": 3,
+    "origin": [
+      1167,
+      551
+    ],
+    "points": [
+      [
+        100,
+        500
+      ],
+      [
+        80,
+        340
+      ],
+      [
+        150,
+        190
+      ],
+      [
+        270,
+        65
+      ],
+      [
+        440,
+        20
+      ],
+      [
+        590,
+        60
+      ],
+      [
+        650,
+        160
+      ],
+      [
+        630,
+        240
+      ],
+      [
+        490,
+        350
+      ],
+      [
+        280,
+        450
+      ],
+      [
+        160,
+        515
+      ]
+    ],
+    "reason": "protruding hold extends beyond inherited polygon; preserve its complete observed silhouette"
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "publishable": false,
+  "sourceCheckpointUnmodified": true,
+  "sourceHistoryEvents": 1008,
+  "assistantHistoryEvents": 10,
+  "corrections": [
+    {
+      "previousId": "manual-98bc09a54e82",
+      "newId": "new-v11-39b5958b4ade2b",
+      "reason": "The previous elongated red hold is replaced by a yellow pocket.",
+      "evidence": "retained-suspects.jpg; identity-check.jpg",
+      "comparisonIndex": 1,
+      "userConfirmedOn": "2026-12-14"
+    },
+    {
+      "previousId": "manual-380d0b0a3c2f",
+      "newId": "new-v11-378eeaac4566cd",
+      "reason": "The previous brown hold is replaced by a blue textured ring.",
+      "evidence": "retained-suspects.jpg; identity-check.jpg",
+      "comparisonIndex": 2,
+      "userConfirmedOn": "2026-12-14"
+    },
+    {
+      "comparisonIndex": 4,
+      "previousId": "manual-a783c4e9db80",
+      "newId": "new-v11-27f1db4b8aa6f2",
+      "reason": "Purple hold replaced or rotated.",
+      "confirmation": "User confirmed comparison positions 1, 2, 4, 6 and 8 were replaced or rotated on 2026-12-14.",
+      "evidence": "retained-suspects.jpg"
+    },
+    {
+      "comparisonIndex": 6,
+      "previousId": "scan-ec341f94-207a-49b5-bd52-eeff7660b543",
+      "newId": "new-v11-19184b56105518",
+      "reason": "Purple hold replaced or rotated.",
+      "confirmation": "User confirmed comparison positions 1, 2, 4, 6 and 8 were replaced or rotated on 2026-12-14.",
+      "evidence": "retained-suspects.jpg"
+    },
+    {
+      "comparisonIndex": 8,
+      "previousId": "scan-055a9324-21c8-4a71-ba70-a0c18996d557",
+      "newId": "new-v11-eee1a92e766911",
+      "reason": "Green hold replaced or rotated.",
+      "confirmation": "User confirmed comparison positions 1, 2, 4, 6 and 8 were replaced or rotated on 2026-12-14.",
+      "evidence": "retained-suspects.jpg"
+    }
+  ],
+  "retainedPreviousIds": 741,
+  "freshIds": 144,
+  "removedPreviousIds": 121,
+  "unresolvedVisualChecks": [],
+  "evidence": "retained-suspects.jpg",
+  "publicationReady": true,
+  "userConfirmation": {
+    "date": "2026-12-14",
+    "changedComparisonIndices": [
+      1,
+      2,
+      4,
+      6,
+      8
+    ],
+    "text": "1 2 4 6 8\u786e\u5b9e\u662f\u66ff\u6362\u4e86\u6216\u8005\u8f6c\u52a8\u4e86"
+  },
+  "resolvedVisualChecks": [
+    {
+      "id": "manual-a783c4e9db80",
+      "reason": "Purple hold appears turned or replaced; verify physical identity and orientation.",
+      "resolution": "Assign fresh ID following user confirmation."
+    },
+    {
+      "id": "scan-ec341f94-207a-49b5-bd52-eeff7660b543",
+      "reason": "Purple hold appears turned or replaced; verify physical identity and orientation.",
+      "resolution": "Assign fresh ID following user confirmation."
+    },
+    {
+      "id": "scan-055a9324-21c8-4a71-ba70-a0c18996d557",
+      "reason": "Green hold may have rotated; distinguish physical movement from viewpoint change.",
+      "resolution": "Assign fresh ID following user confirmation."
+    },
+    {
+      "id": "sam2-auto-0294",
+      "reason": "Small orange hold contour/orientation differs; inspect before changing its identity.",
+      "resolution": "Retain ID: position 5 was not identified as changed in the user's enumerated changes."
+    }
+  ],
+  "publicationApplied": false
+}

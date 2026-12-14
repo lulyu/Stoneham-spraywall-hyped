@@ -1,0 +1,66 @@
+{
+  "format": "stoneham-wall-candidate-v1",
+  "wallId": "spray-wall-1",
+  "wallVersionId": "2026-12-v11",
+  "referenceVersion": "2026-11-v10",
+  "status": "candidate-needs-review",
+  "publishable": false,
+  "imageSize": [
+    7292,
+    5514
+  ],
+  "image": "wall.jpg",
+  "coverage": "coverage.png",
+  "uncertainty": "uncertainty.png",
+  "sourceIndex": "source-index.png",
+  "sourceSession": {
+    "scanId": "stoneham-20261213-originals",
+    "gymId": "stoneham-crg",
+    "wallId": "spray-wall-1",
+    "referenceVersion": "2026-11-v10",
+    "candidateVersion": "2026-12-v11",
+    "referenceImageSha256": "ab074cd9e5d0b20c9e6ecb7bf77a005f845c216623197e23ce9d3ab9300165af",
+    "referenceHoldsSha256": "e9f2389771067966215d2c7be69941d0cf5dff671c58a5711fd653e89af240ae",
+    "registeredImageSha256": "3d175442ab8ff401a583f4c69cfca74576493379ac750335d77fc6a09ee82d5b",
+    "coordinateFrame": {
+      "size": [
+        7292,
+        5514
+      ],
+      "orientation": "v10 canonical frame; EXIF-prepared source photos"
+    },
+    "sourceContents": [
+      {
+        "id": "IMG20261213143856.jpg",
+        "imageSha256": "a42751e4e669e79fc8a3fdc0de0546eadc8f730c284eda4dea4f7e1a64df0306"
+      },
+      {
+        "id": "IMG20261213143904.jpg",
+        "imageSha256": "97fc7b19f19c65a398986d126068120b2ed8a5874d1f099cf35ac215b3bcc409"
+      },
+      {
+        "id": "IMG20261213143911.jpg",
+        "imageSha256": "6f3468ada3a4a1d7bd13212d490932964519a7ac4ebe556a17d9bf317ceacf08"
+      }
+    ],
+    "compositionManifestSha256": "4e0e942fe67b40b5b52ef115d2b15c7a522148d4d5ec22940eba1365e3f32d62",
+    "sessionId": "955a207d1d5a353f0dcac7999338f4ab6275ae13fe5a13945a03b47bd590e93e"
+  },
+  "referenceImageSha256": "ab074cd9e5d0b20c9e6ecb7bf77a005f845c216623197e23ce9d3ab9300165af",
+  "referenceHoldsSha256": "e9f2389771067966215d2c7be69941d0cf5dff671c58a5711fd653e89af240ae",
+  "referenceFilledFraction": 0.018080964207997156,
+  "qaFailures": [
+    "assistant-identity-review-pending",
+    "assistant-boundary-review-pending",
+    "new-hold-search-pending"
+  ],
+  "reviewPriority": {
+    "reviewer": "assistant, as requested by user",
+    "allInheritedHolds": true,
+    "newHoldSearch": true
+  },
+  "imageSha256": "3d175442ab8ff401a583f4c69cfca74576493379ac750335d77fc6a09ee82d5b",
+  "coverageSha256": "9b005dd50ea279981c3a83087d09d702cd15e1d196be4436bde933664028cc88",
+  "uncertaintySha256": "44c88ac063babf839734c20af8cbdcf6673faad349edf69c851991a918a82d17",
+  "sourceIndexSha256": "d5a6e72c788859c456c9a767675093ff29dae6336c6943a6f3cec086fab65ff5"
+}

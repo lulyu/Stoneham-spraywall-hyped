@@ -641,3 +641,17 @@ Do not reuse v9's manual vertices, region boundaries, or identity decisions as
 future defaults. Reuse the method: **traceable coordinates and sources, separate
 model suggestions and review decisions, explicit physical identity checks, and
 an evidence chain another maintainer can replay to the final result.**
+
+## SAM2 behind a preview proxy
+
+If the annotation page loads but Generate mask returns "Use the annotator page
+on the same origin", a preview proxy may have rewritten the HTTP Host header.
+Start `tools/sam2_annotation_server.py` with `--public-origin` set to the exact
+browser-facing origin, for example `--public-origin https://review.example.test`.
+Keep the existing `--access-key-file` and `--rescan-session` arguments. The
+configured origin is checked exactly; unrelated origins and client-supplied
+forwarded headers remain rejected. Direct local use needs no override.
+
+Restarting this server does not require resetting browser storage or changing
+the image-bound review session. Keep the same origin and session access key so
+the reviewer can retry Generate mask with their existing points and draft.

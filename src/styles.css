@@ -39,6 +39,7 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .small { padding: 9px 14px; }
 
 .wall-card { margin: 0 12px; height: min(66vh, 660px); min-height: 420px; border-radius: 18px; overflow: hidden; background: #191b17; border: 1px solid #292d25; }
+.wall-updated { margin: 7px 18px 0; color: #91998a; font-size: 12px; line-height: 1.4; }
 .wall-viewport { position: relative; width: 100%; height: 100%; overflow: hidden; touch-action: none; background: #191b17; }
 .wall-stage { position: absolute; width: 100%; height: 100%; transform-origin: 0 0; will-change: transform; }
 .wall-image { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; pointer-events: none; }
