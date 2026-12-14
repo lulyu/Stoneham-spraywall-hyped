@@ -1,0 +1,154 @@
+{
+  "backend": {
+    "stackStatus": "UPDATE_COMPLETE",
+    "function": {
+      "CodeSha256": "OKBBftLZFDDlSFBJ8YmaRCI/iSdijFmSo0JR0AWIz58=",
+      "LastUpdateStatus": "Successful",
+      "LastModified": "2026-12-14T02:53:29.000+0000"
+    }
+  },
+  "changes": {
+    "executed": true,
+    "changes": [
+      {
+        "LogicalResourceId": "Function",
+        "Action": "Modify",
+        "Replacement": "False",
+        "Scope": [
+          "Properties"
+        ]
+      },
+      {
+        "LogicalResourceId": "Integration",
+        "Action": "Modify",
+        "Replacement": "False",
+        "Scope": [
+          "Properties"
+        ]
+      }
+    ]
+  },
+  "dryRun": {
+    "wallVersionId": "2026-12-v11",
+    "dryRun": true,
+    "complete": true,
+    "pages": 4,
+    "scanned": 160,
+    "processed": 17,
+    "compatible": 3,
+    "outdated": 14,
+    "changed": 17,
+    "pageResults": [
+      {
+        "scanned": 50,
+        "processed": 5,
+        "compatible": 3,
+        "outdated": 2,
+        "changed": 5
+      },
+      {
+        "scanned": 50,
+        "processed": 7,
+        "compatible": 0,
+        "outdated": 7,
+        "changed": 7
+      },
+      {
+        "scanned": 50,
+        "processed": 4,
+        "compatible": 0,
+        "outdated": 4,
+        "changed": 4
+      },
+      {
+        "scanned": 10,
+        "processed": 1,
+        "compatible": 0,
+        "outdated": 1,
+        "changed": 1
+      }
+    ]
+  },
+  "applied": {
+    "wallVersionId": "2026-12-v11",
+    "dryRun": false,
+    "complete": true,
+    "pages": 4,
+    "scanned": 162,
+    "processed": 17,
+    "compatible": 3,
+    "outdated": 14,
+    "changed": 17,
+    "pageResults": [
+      {
+        "scanned": 50,
+        "processed": 5,
+        "compatible": 3,
+        "outdated": 2,
+        "changed": 5
+      },
+      {
+        "scanned": 50,
+        "processed": 7,
+        "compatible": 0,
+        "outdated": 7,
+        "changed": 7
+      },
+      {
+        "scanned": 50,
+        "processed": 3,
+        "compatible": 0,
+        "outdated": 3,
+        "changed": 3
+      },
+      {
+        "scanned": 12,
+        "processed": 2,
+        "compatible": 0,
+        "outdated": 2,
+        "changed": 2
+      }
+    ]
+  },
+  "convergence": {
+    "wallVersionId": "2026-12-v11",
+    "dryRun": true,
+    "complete": true,
+    "pages": 4,
+    "scanned": 165,
+    "processed": 17,
+    "compatible": 3,
+    "outdated": 14,
+    "changed": 0,
+    "pageResults": [
+      {
+        "scanned": 50,
+        "processed": 5,
+        "compatible": 3,
+        "outdated": 2,
+        "changed": 0
+      },
+      {
+        "scanned": 50,
+        "processed": 6,
+        "compatible": 0,
+        "outdated": 6,
+        "changed": 0
+      },
+      {
+        "scanned": 50,
+        "processed": 4,
+        "compatible": 0,
+        "outdated": 4,
+        "changed": 0
+      },
+      {
+        "scanned": 15,
+        "processed": 2,
+        "compatible": 0,
+        "outdated": 2,
+        "changed": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "routeCount": 17,
+  "compatible": 3,
+  "outdated": 14,
+  "routeIdsPreserved": true,
+  "publicRouteContentAndActivitySummariesUnchanged": true,
+  "perRouteHoldCompatibilityVerified": true,
+  "changedProtectedFields": 0,
+  "limitation": "Public route content and activity summaries compared; private individual activity rows were not exported."
+}
