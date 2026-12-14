@@ -2,8 +2,8 @@
   "publishable": false,
   "files": {
     "README.md": {
-      "sha256": "1c33329a6b2c54d84914efd0a349fc989aca16261bc6c74bf40bbd8a8b25c91f",
-      "bytes": 2637
+      "sha256": "d668ef19229b79242caed50f8c542dad9ed246da7ac8faeec82c35991a3c9e5e",
+      "bytes": 3236
     },
     "comparisons/bottom-1.gif": {
       "sha256": "4c983a258b0299fa0d395414e8d892d8053be85a757e921898eadb369a443370",
@@ -66,16 +66,20 @@
       "bytes": 505557
     },
     "identity-reconciled-progress.json": {
-      "sha256": "ba020b69cd936231c6d85faa3edf7bdd116b49316dfacb213f0ecdbcf6199527",
-      "bytes": 5750576
+      "sha256": "f354971bbdece21589b9d2653526674c78ad2f0a6fde7463abc1ce7d95d9033b",
+      "bytes": 5776239
     },
     "identity-reconciliation.json": {
-      "sha256": "95b1c3bff9828a2e06c321bf813c6b0cf8c241ad8b9fb840727cf3bce6b4db4f",
-      "bytes": 1445
+      "sha256": "72128bf65205d04e0efcd05f36d4049dfbe64793c636d3b69e56d98c70e16dd1",
+      "bytes": 3237
     },
     "manifest.json": {
       "sha256": "57509f6d67c641b8bd6b92db17f625cd54fbb7167d2d87a19e4f4a56c4ad711c",
       "bytes": 1910
+    },
+    "pipeline/apply-confirmed-identities.mjs": {
+      "sha256": "b3b8a2c3e110bb362e82c593e6433f424ae88899c6ac53fab2d137a450c279c0",
+      "bytes": 3795
     },
     "provenance/alignment-fields.npz": {
       "sha256": "51069bced94a906f7caf12664906d427a88926ad023de366e5ca0d705def589e",
@@ -118,8 +122,8 @@
       "bytes": 108822
     },
     "publication-geometry.json": {
-      "sha256": "572e083580068b239430058fe5cbbf93e9f90605332c2efd8f0843f110198385",
-      "bytes": 1238731
+      "sha256": "9aa9c11d5613ea773aa7d1e057516a77ef9d5ec61b42b4ea37ef239efc0656f2",
+      "bytes": 1238696
     },
     "reference-holds.json": {
       "sha256": "e9f2389771067966215d2c7be69941d0cf5dff671c58a5711fd653e89af240ae",
