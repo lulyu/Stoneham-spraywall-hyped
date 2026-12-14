@@ -14,12 +14,13 @@ import type { PolygonHoldCandidate } from './types'
 export const LEGACY_WALL_VERSION = '2026-10-v4'
 export const DEFAULT_WALL_VERSION = '2026-12-v11'
 export type WallVersion = {id:string;label:string;image:string;holds:PolygonHoldCandidate[];candidate:boolean;updatedAt?:string}
+// History dates are first publication dates in America/New_York, verified from release records.
 export const wallVersions:WallVersion[] = [
-  {id:LEGACY_WALL_VERSION,label:'Original wall · v4',image:'wall/stoneham-spraywall-canonical.jpg',holds:polygonCandidates,candidate:false},
-  {id:previous.wallVersionId,label:'Historical wall · v7',image:previous.image,holds:reviewedHolds as PolygonHoldCandidate[],candidate:false},
-  {id:v8.wallVersionId,label:'Historical wall · v8',image:v8.image,holds:v8Holds as PolygonHoldCandidate[],candidate:false},
-  {id:v9.wallVersionId,label:'Historical wall · v9',image:v9.image,holds:v9Holds as PolygonHoldCandidate[],candidate:false},
-  {id:v10.wallVersionId,label:'Previous wall · v10',image:v10.image,holds:v10Holds as PolygonHoldCandidate[],candidate:false},
+  {id:LEGACY_WALL_VERSION,label:'v4 · Nov 1, 2026',image:'wall/stoneham-spraywall-canonical.jpg',holds:polygonCandidates,candidate:false},
+  {id:previous.wallVersionId,label:'v7 · Nov 7, 2026',image:previous.image,holds:reviewedHolds as PolygonHoldCandidate[],candidate:false},
+  {id:v8.wallVersionId,label:'v8 · Nov 14, 2026',image:v8.image,holds:v8Holds as PolygonHoldCandidate[],candidate:false},
+  {id:v9.wallVersionId,label:'v9 · Nov 22, 2026',image:v9.image,holds:v9Holds as PolygonHoldCandidate[],candidate:false},
+  {id:v10.wallVersionId,label:'v10 · Nov 27, 2026',image:v10.image,holds:v10Holds as PolygonHoldCandidate[],candidate:false},
   {id:current.wallVersionId,label:'Current wall · v11',updatedAt:current.updatedAt,image:current.image,holds:currentHolds as PolygonHoldCandidate[],candidate:false},
 ]
 export function findWallVersion(id:string) { return wallVersions.find(wall=>wall.id===id) }

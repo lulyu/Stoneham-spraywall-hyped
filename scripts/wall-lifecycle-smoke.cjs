@@ -67,7 +67,7 @@ async function main(){
   await page.getByRole('button',{name:'Cancel',exact:true}).click();assert.equal(writes.length,1)
   await open('Missing start');await page.getByRole('button',{name:'Upgrade',exact:true}).click();assert(await page.getByRole('button',{name:'Save upgraded route',exact:true}).isDisabled())
   await page.getByRole('button',{name:'Cancel',exact:true}).click()
-  await page.getByText('Browse wall history',{exact:true}).click();await page.getByRole('link',{name:'Original wall · v4',exact:true}).click()
+  await page.getByText('Browse wall history',{exact:true}).click();await page.getByRole('link',{name:'v4 · Nov 1, 2026',exact:true}).click()
   await page.waitForURL(/wallVersion=2026-10-v4/);await imageIs('/wall/stoneham-spraywall-canonical.jpg')
   await page.getByRole('link',{name:'Back to current wall',exact:true}).click();await page.waitForURL(url=>!url.searchParams.has('wallVersion'))
   await imageIs('/wall/versions/2026-12-v11/wall.jpg')
