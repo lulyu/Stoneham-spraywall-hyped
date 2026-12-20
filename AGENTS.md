@@ -3,6 +3,13 @@
 Write repository documentation and new code comments in English, even when the
 conversation with the user is in Chinese.
 
+# Every pull request
+
+Follow the [documentation review](.agent/documentation.md) before opening or
+updating any PR. Keep current guidance and the [index](docs/README.md) in sync
+with the final diff. Include a Documentation section in the PR description
+listing updates and verification, or explain why the reviewed docs still apply.
+
 # Stoneham wall updates
 
 When the user supplies a new set of wall photographs, use their preferred

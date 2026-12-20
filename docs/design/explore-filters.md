@@ -14,10 +14,10 @@ and newest as the final tie-break. Unrated and unavailable summaries stay last i
 both directions. Every Explore card shows a compact star and average at the right,
 regardless of the selected sort, with vote counts in its accessible label and
 hover text. Empty stars distinguish unrated, loading, and unavailable summaries.
-Rating summaries load when Explore opens, including default newest browsing. Public summaries load with at most four requests in
-flight and are cached for the tab. A failure leaves the route visible and exposes
-Retry ratings. Confirmed ratings from route activity update the cache and order;
-Refresh clears the cache and reloads routes and summaries.
+Route list responses include `ratingAverage` and `ratingCount` from the
+[community summary](comment-counts.md). Sorting uses these fields directly.
+Opening a route loads its activity. Confirmed ratings update the list and
+Refresh replaces the summaries.
 
 Any active filter or non-default sort automatically follows all route-list pages,
 so results include routes beyond the initially loaded page. A loading message
@@ -26,12 +26,10 @@ routes and allows retry with Load more routes. Unchanged cursors stop with an
 error rather than looping. Default browsing retains manual pagination.
 
 Browser Back/Forward preserves the Explore query alongside the existing list and
-scroll snapshots. No database migration, API change, or private rating read is
-required; sorting consumes the existing GET community summary.
+scroll snapshots.
 
-Verification: `npm test`, `npm run build`, and
-`APP_URL=http://localhost:5194 node scripts/explore-filters-smoke.cjs` (Playwright
-and Chromium required). The mobile fixture covers cross-page filtering and retry,
-combined validity/grade, empty results, numeric grade sorting, rating ties and
-unrated routes, summary failures/retry/cache, Back navigation, confirmed rating
-updates, refresh, and narrow-screen layout. All writes are mocked.
+## Verification
+
+Run `npm test` and `npm run build`. The browser fixtures in
+`scripts/explore-filters-smoke.cjs` and `scripts/list-ratings-smoke.cjs`
+cover filtering, ordering and activity requests.

@@ -1,6 +1,10 @@
 # Change-guided preannotation
 
-Use this offline stage before human review. The v10 to v11 pair
+This page isolates the change and edge scans. For new photo sets, use
+[automatic preannotation](automatic-wall-update.md), which also scans residual
+regions before preparing a review bundle.
+
+The v10 to v11 pair
 is a development set. Its reviewed polygons informed the choice of thresholds,
 and reviewers had access to the earlier proposals. Recheck performance on each new wall.
 
@@ -71,7 +75,10 @@ identity. An unmatched suggestion can be a real hold missing from the
 reference. F1 is twice the number of matches divided by the sum of proposal
 and reviewed counts. Deferred masks do not count as primary suggestions.
 
-### v10 to v11 results
+### Historical v10 to v11 results
+
+This experiment used the original 885-hold review. Use the
+[current benchmark](benchmark-wall-updates.md) for the corrected 936-hold map.
 
 The 885 reviewed holds include 741 retained and 144 fresh IDs. The change pass
 used 951 prompts in 64 crops. The additional edge pass used 122 in 16 crops.

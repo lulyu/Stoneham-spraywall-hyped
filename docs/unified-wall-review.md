@@ -52,7 +52,7 @@ Image files remain local object URLs. No photos or review checkpoints are upload
 by the browser-only mode. The old reference/map are fetched from the app. Opening
 review checks the same-origin SAM2 status endpoint; absent service only disables
 inference. Use HTTPS (localhost also works), a current browser with Web Crypto,
-Web Locks and available localStorage. Large full-resolution images can be slow or
+Web Locks and [IndexedDB storage](design/review-storage.md). Large full-resolution images can be slow or
 memory intensive on a phone. Folder selection varies by mobile browser; selecting
 individual files is the fallback.
 
@@ -78,7 +78,7 @@ individual files is the fallback.
    against unreviewed/removed old outlines.
 6. **New hold / Clear** followed by drawing or SAM2 creates a separate new hold.
    V5 review bundles also support an explicit score-threshold bulk confirmation
-   of eligible SAM2 contours; see [v5 review controls](wall-v5-review-server.md#bulk-confirmation).
+   of eligible SAM2 contours; see [review rules](wall-update-runbook.md#10-record-human-or-assistant-review).
 7. **Reset decision** returns inherited geometry to its original unreviewed state;
    a new hold becomes dismissed. For replacement reversal, reset/dismiss the new
    replacement first, then reset the old entry. This avoids two active identities

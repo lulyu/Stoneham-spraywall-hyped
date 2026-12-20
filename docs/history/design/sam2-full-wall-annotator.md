@@ -1,5 +1,8 @@
 # Full-wall SAM2 annotator, ground truth and auto suggestions
 
+> **Historical design.** This snapshot reflects the original work. See the
+> [documentation index](../../README.md) for current guidance.
+
 The annotator now displays the entire 7292 × 5514 canonical wall. The original
 43 user annotations are preloaded as accepted holds. They can be selected, refined
 with SAM2, deleted from the working copy, and re-imported. No production route
@@ -142,6 +145,6 @@ in commit `04e5815`. The earlier crop pipeline is
 ## Wall-update review mode
 
 The same editor now also opens registered scan candidates in a separate review
-mode. Use `/?review=1`; see [the unified review guide](unified-wall-review.md) for
+mode. Use `/?review=1`; see [the unified review guide](../../unified-wall-review.md) for
 static/browser-only operation, checkpoints and optional session-bound SAM2. This
 mode does not import inherited contours as accepted legacy annotations.

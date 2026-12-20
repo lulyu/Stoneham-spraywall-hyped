@@ -1,5 +1,8 @@
 # Local SAM2-assisted hold annotator
 
+> **Historical design.** This snapshot reflects the original work. See the
+> [documentation index](../../README.md) for current guidance.
+
 > The current editor supports the full wall, existing-data edits and automatic
 > suggestions. See [the full-wall upgrade](sam2-full-wall-annotator.md). The
 > crop-only description below records the first version; the current default
@@ -14,7 +17,7 @@ dataset, route storage, or Vercel production deployment is modified.
 ## Run on a computer
 
 Install the Python environment and official checkpoint using
-[sam2-top-left-experiment.md](sam2-top-left-experiment.md), then:
+[sam2-top-left-experiment.md](../notes/sam2-top-left-experiment.md), then:
 
 ```bash
 npm ci

@@ -157,7 +157,7 @@ class Annotator:
             self.status.update(state='ready')
             print(f'SAM2 ready on {self.status["device"]}; full wall available; tile embeddings cached', flush=True)
         except Exception as error:
-            self.status.update(state='error', error=f'{type(error).__name__}: {error}. See docs/sam2-local-annotator.md for setup.')
+            self.status.update(state='error', error=f'{type(error).__name__}: {error}. See docs/wall-update-runbook.md for setup.')
             print(self.status['error'], flush=True)
 
     def predictor_for(self, region):

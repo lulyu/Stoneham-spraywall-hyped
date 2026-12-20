@@ -18,7 +18,7 @@ write this pointer atomically with the route. No table/index or IAM expansion is
 needed. Routes are attributed by creator ID, independently of editable Setter.
 
 Before deploying the frontend, deploy the backend and rerun the idempotent wall
-publication sweep described in [wall-publication.md](wall-publication.md).
+publication sweep described in [wall-publication.md](../wall-publication.md).
 That sweep also rebuilds directory pointers for existing routes, preserving IDs,
 roles, content and content timestamps. Missing creator IDs on legacy routes are
 not assigned to a guessed account. This creates pointers only for known owners.

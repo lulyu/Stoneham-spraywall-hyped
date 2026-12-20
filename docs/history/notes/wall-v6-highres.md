@@ -1,5 +1,8 @@
 # Original-resolution wall mosaic
 
+> **Historical development note.** This snapshot reflects the original work. See the
+> [documentation index](../../README.md) for current guidance.
+
 Candidate version: **2026-11-v6-highres**. This replaces the compressed inputs
 for a new candidate, without changing active production v4, the prior v5 image,
 accepted geometry or any saved review decisions.
@@ -20,7 +23,7 @@ The previous candidate used 960 × 1280 delivered photos. The originals provide
 into the 7292 × 5514 reference frame. No source thumbnail is enlarged to form the
 new image; no generative sharpening or synthesized texture is used.
 
-The side-by-side [native-pixel detail comparison](../artifacts/wall-rescans/drive-highres-20261106-audit/detail-comparison.jpg)
+The side-by-side [native-pixel detail comparison](../../../artifacts/wall-rescans/drive-highres-20261106-audit/detail-comparison.jpg)
 shows the same reference crop on the previous v5 JPEG and new lossless candidate.
 It is a visual quality comparison, not a hold-identity or geometry-accuracy test.
 

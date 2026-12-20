@@ -1,5 +1,8 @@
 # Standard wall-update workflow
 
+For a single offline command covering stitching through the draft review bundle,
+see [automatic wall updates](automatic-wall-update.md).
+
 For implementation details, commands, review decisions and troubleshooting, use
 the [detailed runbook](wall-update-runbook.md). It documents the
 November 21 run and distinguishes reusable tools from run-specific scripts.
@@ -71,8 +74,9 @@ removal, and a high score is not proof of continued hold identity.
 ## 5. Supplement new and changed positions
 
 Run the [change-guided SAM2 and edge passes](wall-preannotation-experiment.md)
-on the unreviewed inherited bundle. Use the merged proposals to prepare a new
-review session. Inspect deferred candidates separately and check new positions
+on the unreviewed inherited bundle. The [automatic pipeline](automatic-wall-update.md)
+also scans uncovered regions after merging. Use its final `review/` folder and
+check `optimized.json` for deferred candidates. Check new positions
 even after the inherited queue reaches zero. Do not reuse earlier approvals.
 
 Inspect the whole wall, including sparse footholds, edges and spaces between old

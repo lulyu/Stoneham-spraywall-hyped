@@ -117,9 +117,25 @@ def inset_prompt_for(hold, size, fraction=.2, max_points=5):
 
 def select_mask(masks, scores, old, seed, region, coverage, uncertainty, size, min_score, min_observed=.99):
     left, top, right, bottom = region
+    # Restrict component labeling to a lossless union of the old outline and
+    # eligible foreground pixels. Keep a background rim for tile-edge checks.
+    x0, y0, x1, y1 = bounds(old['polygon'], size)
+    for mask, score in zip(masks, scores):
+        if np.isfinite(score) and float(score) >= min_score:
+            x, y, width, height = cv2.boundingRect(np.asarray(mask, dtype=np.uint8))
+            if width:
+                x0, y0 = min(x0, left+x), min(y0, top+y)
+                x1, y1 = max(x1, left+x+width), max(y1, top+y+height)
+    x0, y0 = max(left, x0-1), max(top, y0-1)
+    x1, y1 = min(right, x1+1), min(bottom, y1+1)
+    if x0 >= x1 or y0 >= y1 or not (x0 <= seed[0] < x1 and y0 <= seed[1] < y1):
+        return None
+    old_vertices = raster(old['polygon'], size, (left, top)) - np.int32([x0-left, y0-top])
+    masks = [mask[y0-top:y1-top, x0-left:x1-left] for mask in masks]
+    left, top, right, bottom = x0, y0, x1, y1
     w, h = right-left, bottom-top
     old_mask = np.zeros((h, w), np.uint8)
-    cv2.fillPoly(old_mask, [raster(old['polygon'], size, (left, top))], 1)
+    cv2.fillPoly(old_mask, [old_vertices], 1)
     old_area = max(1, int(old_mask.sum()))
     best = None
     for mask, score in zip(masks, scores):
@@ -234,11 +250,11 @@ def run(args):
         from sam2.build_sam import build_sam2
         from sam2.sam2_image_predictor import SAM2ImagePredictor
     except ImportError as error:
-        raise RuntimeError('Install the pinned SAM2 CPU environment from docs/sam2-top-left-experiment.md. '+str(error)) from error
+        raise RuntimeError('Install the pinned SAM2 CPU environment from docs/wall-update-runbook.md. '+str(error)) from error
     cuda = torch.cuda.is_available()
     print(f'CUDA available: {cuda}; using {"cuda" if cuda else "cpu"}', flush=True)
     if not args.checkpoint.is_file():
-        raise ValueError('Missing official SAM2.1 Small checkpoint; see docs/sam2-top-left-experiment.md.')
+        raise ValueError('Missing official SAM2.1 Small checkpoint; see docs/wall-update-runbook.md.')
     if digest(args.checkpoint) != '6d1aa6f30de5c92224f8172114de081d104bbd23dd9dc5c58996f0cad5dc4d38':
         raise ValueError('Checkpoint SHA-256 does not match the pinned SAM2.1 Small model.')
     version = json.loads(args.version_manifest.read_text()); base = args.version_manifest.parent
@@ -345,7 +361,7 @@ def main():
     try:
         return run(args)
     except Exception as error:
-        print(f'SAM2 refresh failed: {type(error).__name__}: {error}. See docs/sam2-top-left-experiment.md for model setup.',file=sys.stderr)
+        print(f'SAM2 refresh failed: {type(error).__name__}: {error}. See docs/wall-update-runbook.md for model setup.',file=sys.stderr)
         return 1
 
 

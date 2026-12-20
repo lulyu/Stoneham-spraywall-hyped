@@ -1,5 +1,8 @@
 # MVP backend infrastructure
 
+> **Historical design.** This snapshot reflects the original work. See the
+> [documentation index](../../README.md) for current guidance.
+
 This branch introduces the first shared-data backend for the spray-wall app while
 keeping the frontend deploy on Vercel.
 
@@ -93,7 +96,7 @@ reload the problem before retrying. Successful updates increment the revision.
 The conditional DynamoDB write also protects against edits between read and write.
 
 The auth branch adds Cognito access-token authorization and ownership checks.
-See [auth permissions and rollout](auth.md). Anonymous reads remain public,
+See [auth permissions and rollout](../../design/auth.md). Anonymous reads remain public,
 writes require login, and route DELETE is removed (comment authors can delete their own comments). This layer is deployed; initial
 real-user login verification and administrator assignment are pending.
 
@@ -115,10 +118,10 @@ files, then bundles the Lambda into `backend/dist/index.js` with esbuild.
 ## Deployment and maintenance
 
 CloudFormation manages the deployed production backend in `us-east-1`.
-See [deployment templates and runbook](../infra/cloudformation/README.md) for
+See [deployment templates and runbook](../../../infra/cloudformation/README.md) for
 building the Lambda package, uploading it to the private artifact bucket, and
 updating the stack. Deployment records are in
-[`production.json`](../infra/cloudformation/production.json).
+[`production.json`](../../../infra/cloudformation/production.json).
 
 - `stoneham-spraywall-artifacts`: private deployment package storage.
 - `stoneham-spraywall-prod`: HTTP API, Lambda, IAM role, logs and DynamoDB.

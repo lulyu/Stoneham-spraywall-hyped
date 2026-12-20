@@ -1,5 +1,8 @@
 # SAM2 top-left experiment
 
+> **Historical development note.** This snapshot reflects the original work. See the
+> [documentation index](../../README.md) for current guidance.
+
 This experiment runs SAM2.1 Small on only the top-left third of the canonical
 image in each dimension, about one ninth of its area. It does not replace the
 current route-setting dataset. Coordinates are normalized by the **full wall**
