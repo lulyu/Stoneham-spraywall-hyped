@@ -28,9 +28,8 @@ A mobile-first route-setting app for the Stoneham CRG spray wall.
 
 ## Current wall and updates
 
-The current wall is **2026-11-v9**, with **852 reviewed holds** and a
-7292 × 5514 image. Previous v8 (801 holds), v7 (797 holds), and original v4 (677 holds) maps remain
-available for historical routes. The app opens the current physical wall by default. Explore and My routes show
+The [wall catalog](src/wallVersions.ts) defines the default wall and the
+earlier versions available for historical routes. The app opens the current physical wall by default. Explore and My routes show
 only the latest version in each Upgrade family; Other versions below a route
 opens its earlier versions with their original activity.
 
@@ -42,10 +41,9 @@ remains available on an older wall. Compatible routes keep their IDs and activit
 Wall preparation is a maintainer workflow: compose/register photos, generate
 SAM2 suggestions, review the outlines, archive the completed review, deploy the
 versioned catalog, and run the compatibility sweep before releasing the frontend.
-See [the standard wall-update workflow](docs/wall-update-workflow.md),
-[the detailed photo-to-review runbook](docs/wall-update-runbook.md),
-[wall publication and Upgrade](docs/wall-publication.md) and
-[the v7 image/review workflow](docs/wall-v7-seam-trial.md).
+Start with the [wall-update checklist](docs/wall-update-workflow.md) and
+[automatic preannotation](docs/automatic-wall-update.md). Follow the
+[publication guide](docs/wall-publication.md) after review.
 
 ## Permissions
 
@@ -73,14 +71,14 @@ not gated by the app's Cognito admin role. Imported scans and review checkpoints
 are local working data, and exporting them does not publish a wall. The Python
 SAM2 service supports an optional shared access key; use that protection for a
 temporary HTTPS review session. An unkeyed server has no authentication and
-should stay local. See [review server setup](docs/wall-v5-review-server.md) and
-[authentication details](docs/auth.md).
+should stay local. See [review server setup](docs/wall-update-runbook.md#10-record-human-or-assistant-review) and
+[authentication details](docs/design/auth.md).
 
 Account writes are rate-limited in the API with shared DynamoDB quotas. Public
 comment/rating totals use transactional summaries. Administrators can open
 **Profile → Admin moderation** to hide/restore content or suspend/unban accounts;
 these actions require a reason and create audit records. See
-[community guardrails](docs/community-guardrails.md) for limits and rollout details.
+[community guardrails](docs/design/community-guardrails.md) for limits and rollout details.
 
 ## Run locally
 
@@ -147,7 +145,7 @@ installed elsewhere, and `CHROMIUM_PATH` for a system Chromium executable.
 | Path | Purpose |
 | --- | --- |
 | `src/` | React/TypeScript app, route viewer, profiles, and review editor |
-| `src/data/walls/2026-11-v7/` | Current reviewed hold map and publication manifest |
+| `src/data/walls/` | Versioned hold maps and publication manifests |
 | `src/data/polygons/holds.json` | Original v4 hold map retained for history |
 | `public/wall/versions/` | Versioned wall images and provenance |
 | `backend/` | TypeScript API Lambda and build-time wall catalog |
@@ -168,16 +166,13 @@ UI changes, a mobile screenshot or browser verification. Wall-data changes shoul
 include their provenance and review evidence; keep stable hold IDs for unchanged
 physical holds. Experimental SAM2 suggestions are not accepted geometry.
 
-- [Profile route list and pagination](docs/profile-routes.md)
-- [Authentication, creator names, and permissions](docs/auth.md)
-- [Wall publication, route compatibility, and Upgrade](docs/wall-publication.md)
-- [Photo stitching, SAM2 annotation, and review runbook](docs/wall-update-runbook.md)
-- [Review progress storage and recovery](docs/review-storage.md)
-- [Full-wall SAM2 annotation](docs/sam2-full-wall-annotator.md)
-- [Backend architecture](docs/infra.md) and [deployment](infra/cloudformation/README.md)
+The [documentation index](docs/README.md) separates current design and operating
+guides from historical proposals and development notes. For backend changes, see
+[authentication](docs/design/auth.md), [community guardrails](docs/design/community-guardrails.md)
+and [deployment](infra/cloudformation/README.md).
 
 Administrators can also open **Profile → Admin · Users & activity** for the
 registered-account directory and saved activity counts. Approximate last-seen
 tracking starts with this release; earlier visits are unknown. See
-[Administrator user overview](docs/admin-users.md) for privacy, count definitions
+[Administrator user overview](docs/design/admin-users.md) for privacy, count definitions
 and bounded snapshot behavior.

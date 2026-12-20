@@ -51,7 +51,7 @@ def run(args: argparse.Namespace, report: dict) -> None:
     try:
         import torch
     except ImportError as error:
-        raise RuntimeError('PyTorch is missing. Follow docs/sam2-top-left-experiment.md to install the CPU or CUDA dependencies.') from error
+        raise RuntimeError('PyTorch is missing. Follow docs/wall-update-runbook.md to install the CPU or CUDA dependencies.') from error
     # Check this before constructing or loading a model.
     cuda = torch.cuda.is_available()
     report.update(cuda_available=cuda, torch_version=torch.__version__)
@@ -67,7 +67,7 @@ def run(args: argparse.Namespace, report: dict) -> None:
         from sam2.build_sam import build_sam2
         from sam2.sam2_image_predictor import SAM2ImagePredictor
     except ImportError as error:
-        raise RuntimeError(f'SAM2 dependency missing: {error}. See docs/sam2-top-left-experiment.md; CUDA extensions are optional.') from error
+        raise RuntimeError(f'SAM2 dependency missing: {error}. See docs/wall-update-runbook.md; CUDA extensions are optional.') from error
 
     torch.manual_seed(0)
     np.random.seed(0)
@@ -212,7 +212,7 @@ def main() -> int:
     except Exception as error:
         report.update(status='failed', error=f'{type(error).__name__}: {error}')
         print(f'SAM2 experiment failed: {report["error"]}', file=sys.stderr)
-        print('See docs/sam2-top-left-experiment.md for setup and CPU fallback.', file=sys.stderr)
+        print('See docs/wall-update-runbook.md for setup and CPU fallback.', file=sys.stderr)
     report['elapsed_seconds'] = round(time.monotonic() - started, 2)
     if report['status'] == 'success':
         payload = json.loads(args.output.read_text())

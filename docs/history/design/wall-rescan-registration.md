@@ -1,6 +1,9 @@
 # Repeatable wall re-scan, registration, and annotation transfer
 
-Status: **Phases A/B implemented; initial unified manual review implemented; automatic change proposals and publication remain design proposals**. See [the offline runner](../tools/wall_rescan/README.md) for reproducible commands and limitations. The tools register one or multiple photographs and export unreviewed prelabels only. See the [multi-photo runner](../tools/wall_rescan/MOSAIC.md) for source selection and coverage/alignment QA. Change classification and publication are not implemented. The first browser-local rescan review workflow is documented in [the unified editor guide](unified-wall-review.md); it exports non-publishable checkpoints only. No production wall, routes, DynamoDB records, or deployment change as part of this experiment.
+> **Historical design.** This snapshot reflects the original work. See the
+> [documentation index](../../README.md) for current guidance.
+
+Status: **Phases A/B implemented; initial unified manual review implemented; automatic change proposals and publication remain design proposals**. See [the offline runner](../../../tools/wall_rescan/README.md) for reproducible commands and limitations. The tools register one or multiple photographs and export unreviewed prelabels only. See the [multi-photo runner](../../../tools/wall_rescan/MOSAIC.md) for source selection and coverage/alignment QA. Change classification and publication are not implemented. The first browser-local rescan review workflow is documented in [the unified editor guide](../../unified-wall-review.md); it exports non-publishable checkpoints only. No production wall, routes, DynamoDB records, or deployment change as part of this experiment.
 
 ## Problem and goals
 
@@ -26,7 +29,7 @@ Out of scope for the first implementation: automated production wall switching, 
 - Canonical reference image: public/wall/stoneham-spraywall-canonical.jpg, **7292 x 5514**.
 - Current accepted map: src/data/polygons/holds.json, **677 user-confirmed polygons**, containing id, kind, center, polygon. Coordinates are normalized to the full image.
 - Frontend hold loader: src/data/polygons/index.ts. Accepted IDs must be preserved when editing the same version.
-- SAM2 annotation tools: tools/sam2_annotation_server.py, tools/sam2_seed_full_wall.py; workflow documented in docs/sam2-full-wall-annotator.md. Reuse these rather than building a second segmentation editor.
+- SAM2 annotation tools: tools/sam2_annotation_server.py, tools/sam2_seed_full_wall.py; workflow documented in docs/history/design/sam2-full-wall-annotator.md. Reuse these rather than building a second segmentation editor.
 - Current backend catalog: backend/walls.json; backend/scripts/generate-wall-catalog.mjs validates IDs and compiles each version's accepted hold source.
 - Current backend identifiers: gymId=stoneham-crg, wallId=spray-wall-1, wallVersionId=2026-10-v4. Existing problems belong to this version and must continue to do so.
 - Existing tooling has detection and segmentation scripts but **no checked-in repeatable stitching/registration pipeline**. The earlier best-source mosaic was assembled in an ad hoc session.
@@ -150,7 +153,7 @@ Suggested package layout (names are proposals; avoid duplicate SAM2 implementati
       transfer_prelabels.py      # old polygons + new image -> proposals/lineage
       evaluate.py                # metrics, overlays, report
       run.py                     # reproducible orchestrator
-    docs/wall-rescan-registration.md
+    docs/history/design/wall-rescan-registration.md
     tests/wall_rescan/
 
 Suggested inputs:
@@ -343,7 +346,7 @@ hash-bound Phase B input, old/new comparison, manual polygon/vertex correction,
 human status decisions, ID-preserving refinement and atomic replacement lineage.
 Browser checkpoints preserve decisions with revision/conflict checks and history
 replay. The same-origin SAM2 server can explicitly load a candidate session and
-reject legacy writes. See [usage and limitations](unified-wall-review.md).
+reject legacy writes. See [usage and limitations](../../unified-wall-review.md).
 
 This is an initial Phase C subset. No automatic change classifier/new-hold seed
 pass, authenticated team-review service, accepted export or publication gate is

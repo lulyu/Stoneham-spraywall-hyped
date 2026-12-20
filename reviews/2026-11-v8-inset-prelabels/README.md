@@ -25,7 +25,7 @@ updated by generating or opening them.
 
 ## Reproduce
 
-Use the pinned SAM2 environment from `docs/sam2-top-left-experiment.md`:
+Use the pinned SAM2 environment from `docs/history/notes/sam2-top-left-experiment.md`:
 
 ```sh
 python -m tools.wall_rescan.sam2_refresh \

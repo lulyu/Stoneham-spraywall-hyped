@@ -1,5 +1,8 @@
 # Review v5 suggestions with live SAM2
 
+> **Historical development note.** This snapshot reflects the original work. See the
+> [documentation index](../../README.md) for current guidance.
+
 The archived v5 JPEG and its 639 SAM2 proposals now open in the existing review
 workspace. The candidate and all inherited v4 entries remain unapproved until a
 reviewer explicitly records a decision. This does not publish v5 or migrate routes.

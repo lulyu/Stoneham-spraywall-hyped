@@ -1,17 +1,20 @@
 # Seam selection experiment after completed v6 review
 
+> **Historical development note.** This snapshot reflects the original work. See the
+> [documentation index](../../README.md) for current guidance.
+
 The completed review is backed up at
-[`reviews/2026-11-v6-highres`](../reviews/2026-11-v6-highres/README.md):
+[`reviews/2026-11-v6-highres`](../../../reviews/2026-11-v6-highres/README.md):
 797 active confirmed hold geometries, 26 removed entries, zero pending entries.
 The original exported checkpoint and the reviewed v6 JPEG are preserved exactly.
 
 ## Image result
 
 The separate candidate lives in
-[`public/wall/versions/2026-11-v7-seam-trial`](../public/wall/versions/2026-11-v7-seam-trial/).
-View the [full-resolution image](../public/wall/versions/2026-11-v7-seam-trial/wall.jpg),
-[whole-wall preview](../public/wall/versions/2026-11-v7-seam-trial/preview.jpg), or
-[native-pixel before/after crops](../public/wall/versions/2026-11-v7-seam-trial/detail-comparison.jpg).
+[`public/wall/versions/2026-11-v7-seam-trial`](../../../public/wall/versions/2026-11-v7-seam-trial/).
+View the [full-resolution image](../../../public/wall/versions/2026-11-v7-seam-trial/wall.jpg),
+[whole-wall preview](../../../public/wall/versions/2026-11-v7-seam-trial/preview.jpg), or
+[native-pixel before/after crops](../../../public/wall/versions/2026-11-v7-seam-trial/detail-comparison.jpg).
 
 The previous compositor assigned protected source islands around individual old
 hold outlines. Parallax means their edges and shadows do not coincide between
@@ -113,7 +116,7 @@ review checkpoints remain the durable backup.
 The user subsequently reported outline drift and requested fresh segmentation
 for all 797 holds. The completed geometry is now used as SAM2 prompts on the
 exact v7 image, with all locations included, rather than simply displaying
-the v6 polygons. See the [refresh evidence and exact live proposal backup](../reviews/2026-11-v7-sam2-refresh/README.md).
+the v6 polygons. See the [refresh evidence and exact live proposal backup](../../../reviews/2026-11-v7-sam2-refresh/README.md).
 The new onsite review has 795 valid unique suggestions covering all 797 prompts;
 two suggestions each associate with two hold IDs and need manual inspection.
 The preview's Next action loads these fresh suggestions. No approvals transfer

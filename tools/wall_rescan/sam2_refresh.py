@@ -250,11 +250,11 @@ def run(args):
         from sam2.build_sam import build_sam2
         from sam2.sam2_image_predictor import SAM2ImagePredictor
     except ImportError as error:
-        raise RuntimeError('Install the pinned SAM2 CPU environment from docs/sam2-top-left-experiment.md. '+str(error)) from error
+        raise RuntimeError('Install the pinned SAM2 CPU environment from docs/wall-update-runbook.md. '+str(error)) from error
     cuda = torch.cuda.is_available()
     print(f'CUDA available: {cuda}; using {"cuda" if cuda else "cpu"}', flush=True)
     if not args.checkpoint.is_file():
-        raise ValueError('Missing official SAM2.1 Small checkpoint; see docs/sam2-top-left-experiment.md.')
+        raise ValueError('Missing official SAM2.1 Small checkpoint; see docs/wall-update-runbook.md.')
     if digest(args.checkpoint) != '6d1aa6f30de5c92224f8172114de081d104bbd23dd9dc5c58996f0cad5dc4d38':
         raise ValueError('Checkpoint SHA-256 does not match the pinned SAM2.1 Small model.')
     version = json.loads(args.version_manifest.read_text()); base = args.version_manifest.parent
@@ -361,7 +361,7 @@ def main():
     try:
         return run(args)
     except Exception as error:
-        print(f'SAM2 refresh failed: {type(error).__name__}: {error}. See docs/sam2-top-left-experiment.md for model setup.',file=sys.stderr)
+        print(f'SAM2 refresh failed: {type(error).__name__}: {error}. See docs/wall-update-runbook.md for model setup.',file=sys.stderr)
         return 1
 
 

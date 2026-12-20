@@ -27,7 +27,7 @@ The complete model output is committed at
 [`src/data/experiments/wall-v5-sam2-refresh.json`](../../../src/data/experiments/wall-v5-sam2-refresh.json).
 It is not accepted geometry or a review checkpoint and is not yet imported by the
 online editor. Usage/limitations:
-[docs/wall-v5-sam2-refresh.md](../../../docs/wall-v5-sam2-refresh.md).
+[docs/history/notes/wall-v5-sam2-refresh.md](../../../docs/history/notes/wall-v5-sam2-refresh.md).
 
 The active production catalog still points at v4. The versioned v5 presentation
 image is separate; old reference-filled pixels remain zero in its observation mask.

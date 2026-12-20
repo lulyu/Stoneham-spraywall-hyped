@@ -7,4 +7,4 @@ This is the registered four-photo wall candidate, 7292×5514. `wall.jpg` fills t
 All geometry and hold identity require human review. The active wall version is
 still 2026-10-v4; this directory does not change existing routes or production
 image imports. Hashes, source identity and QA limitations are in manifest.json.
-See [the experiment guide](../../../../docs/wall-v5-sam2-refresh.md).
+See [the experiment guide](../../../../docs/history/notes/wall-v5-sam2-refresh.md).

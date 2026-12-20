@@ -1,5 +1,8 @@
 # Candidate wall v5 and inherited-prompt SAM2 refresh
 
+> **Historical development note.** This snapshot reflects the original work. See the
+> [documentation index](../../README.md) for current guidance.
+
 Branch: `feat/wall-v5-sam2-refresh`. Candidate version: **2026-11-v5**.
 The active backend/catalog and production defaults remain **2026-10-v4**.
 This is a versioned candidate asset plus an offline model experiment, not a
@@ -124,6 +127,6 @@ shared proposals, plus 10 no-mask / 22 unobserved / 4 partially observed. Counts
 are heuristic review routing, not verified accuracy or proof of physical changes.
 The 4 shared-proposal entries correspond to 2 pairs merged by proposal dedup.
 
-See [inspection evidence](../artifacts/wall-rescans/wall-v5-sam2-refresh/README.md)
-and [orange proposal contours](../artifacts/wall-rescans/wall-v5-sam2-refresh/sam2-proposals-overlay.jpg).
+See [inspection evidence](../../../artifacts/wall-rescans/wall-v5-sam2-refresh/README.md)
+and [orange proposal contours](../../../artifacts/wall-rescans/wall-v5-sam2-refresh/sam2-proposals-overlay.jpg).
 Actual model execution is separate from CI tests, which run without torch/weights.

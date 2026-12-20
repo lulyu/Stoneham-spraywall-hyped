@@ -1,5 +1,8 @@
 # Wall photo updates, SAM2 annotation, and review runbook
 
+For a new photo set, start with [automatic preannotation](automatic-wall-update.md).
+The v9 commands below illustrate individual stages and manual recovery.
+
 This guide documents Stoneham's actual wall-update process so future updates can
 use the same evidence, decisions, and artifacts, and another maintainer can take
 over. See [the workflow overview](wall-update-workflow.md) for a shorter checklist
@@ -46,8 +49,20 @@ Exporting review progress does not publish a wall.
 ### 2.1 Required environment
 
 Image processing uses Python, OpenCV, NumPy, Pillow, and SciPy. SAM2 requires a
-Python environment with PyTorch and the official SAM2 package. Follow the
-[SAM2 setup and checkpoint verification instructions](sam2-top-left-experiment.md#reproduce-python-312-tested).
+Python environment with PyTorch and the official SAM2 package. For the CPU setup use
+Python 3.12 from the repository root. Verify the digest before inference.
+
+```bash
+python3.12 -m venv /tmp/stoneham-sam2
+source /tmp/stoneham-sam2/bin/activate
+python -m pip install setuptools wheel
+python -m pip install 'torch==2.5.1' 'torchvision==0.20.1' --index-url https://download.pytorch.org/whl/cpu
+SAM2_BUILD_CUDA=0 python -m pip install --no-build-isolation -r tools/sam2-cpu-requirements.txt
+mkdir -p /tmp/stoneham-sam2-models
+curl -fL https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_small.pt -o /tmp/stoneham-sam2-models/sam2.1_hiera_small.pt
+python -m pip install scipy
+sha256sum /tmp/stoneham-sam2-models/sam2.1_hiera_small.pt
+```
 
 The current batch runner uses **SAM2.1 Small**:
 
@@ -443,8 +458,10 @@ python tools/sam2_annotation_server.py \
 
 Open `http://127.0.0.1:8790/?review=1` and choose **Open local server scan**.
 For cached suggestions and manual editing only, replace `--checkpoint ...` with
-`--review-only`. See [review server setup](wall-v5-review-server.md) for access keys
-and renewal of a temporary HTTPS service. Do not expose an unauthenticated
+`--review-only`. For temporary HTTPS access, use a private `--access-key-file`
+with at least 32 random URL-safe characters and open `https://HOST/auth?key=KEY`.
+See [proxy setup](#sam2-behind-a-preview-proxy). Stop the proxy and server after
+review. Do not expose an unauthenticated
 inference service publicly or commit access links or keys.
 
 The five common actions below the image are **Next pending hold / Confirm /
