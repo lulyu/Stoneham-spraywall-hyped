@@ -1,5 +1,8 @@
 # Standard wall-update workflow
 
+For a single offline command covering stitching through the draft review bundle,
+see [automatic wall updates](automatic-wall-update.md).
+
 For implementation details, commands, review decisions and troubleshooting, use
 the [detailed runbook](wall-update-runbook.md). It documents the
 November 21 run and distinguishes reusable tools from run-specific scripts.
