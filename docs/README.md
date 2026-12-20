@@ -46,7 +46,5 @@ assumptions apply to the original work.
 
 ## Maintaining this index
 
-Update current design in `design/` and reusable operating guides here when
-behavior changes. Move superseded proposals to `history/design/` and experiment
-logs to `history/notes/`. Label archived pages and update inbound links.
-Keep version-specific approvals, measurements and release evidence in `reviews/`.
+Follow the [documentation review checklist](../.agent/documentation.md) for
+every PR. Keep this index in sync when adding, moving or retiring a page.
