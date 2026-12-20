@@ -130,8 +130,9 @@ python -m pip install -r tools/wall_rescan/requirements.txt
 python -m unittest discover -s tests/wall_rescan -v
 ```
 
-CI runs frontend and backend checks on pushes and pull requests; wall-rescan
-changes also run the offline Python suite. SAM2 inference requires the separate
+CI runs frontend and backend checks on pull requests, pushes to `main` and
+manual runs. Pull requests touching wall-rescan tools, tests, the annotation
+server or the rescan workflow also run the offline Python suite. SAM2 inference requires the separate
 model setup described in the annotation documentation.
 
 Browser regression scripts live in `scripts/`. For example,
