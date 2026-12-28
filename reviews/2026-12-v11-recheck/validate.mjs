@@ -26,11 +26,11 @@ assert.equal(new Set(holds.map(h=>h.id)).size,936)
 assert(!holds.some(h=>h.id==='scan-v11-check-054'))
 const snapshot={publishable:false,session,holds}
 if(process.argv.includes('--generate')){
- for(const [name,value] of [['reconciled-progress',final],['publication-geometry',snapshot],['../../src/data/walls/2026-12-v11/holds',holds]]){
+ for(const [name,value] of [['reconciled-progress',final],['publication-geometry',snapshot]]){
   writeFileSync(new URL(name+'.json',base),JSON.stringify(value,null,2)+'\n')
  }
 }
 assert.deepEqual(final,read('reconciled-progress'))
 assert.deepEqual(snapshot,read('publication-geometry'))
-assert.deepEqual(holds,read('../../src/data/walls/2026-12-v11/holds'))
+assert.deepEqual(holds,read('../../src/data/walls/2026-12-v11/holds').slice(0,936))
 console.log('v11 recheck replay verified',final.reviewRevision,holds.length)

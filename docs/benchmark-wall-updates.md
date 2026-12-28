@@ -16,7 +16,9 @@ python -m tools.wall_rescan.benchmark_updates --history .
 The archived runs below use the pre-review bundle for each version, including
 manual supplemental prompts where present. The evaluator checks the image and
 previous map hashes recorded with the proposals. For v11 the target is the
-corrected 936-hold published map, including 51 additional holds. The separate
+[frozen revision 2 map](../reviews/2026-12-v11-recheck/publication-geometry.json)
+with 936 holds and its original image. Revision 3 changes the image and is
+excluded from this historical comparison. The separate
 59-proposal recheck only covers a subset and is excluded from the baseline.
 
 | Update | Truth | Proposals | Exact raster matches | Normalized IoU | Matches at .50 / .75 / .90 | Fresh recall at .50 |

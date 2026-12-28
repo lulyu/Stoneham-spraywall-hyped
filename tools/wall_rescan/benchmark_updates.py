@@ -115,8 +115,16 @@ def digest(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
+def map_bytes(path):
+    # Recreate the exact standalone map hashed by the frozen inference fixture.
+    if path.name == 'publication-geometry.json':
+        holds = json.loads(path.read_text())['holds']
+        return (json.dumps(holds, indent=2) + '\n').encode()
+    return path.read_bytes()
+
+
 def hold_map(path, version):
-    items = json.loads(path.read_text())
+    items = json.loads(map_bytes(path))
     if (not isinstance(items, list)
             or any(not isinstance(item.get('id'), str) or not item['id'] for item in items)
             or len({item['id'] for item in items}) != len(items)):
@@ -165,7 +173,7 @@ def benchmark(previous, truth, version, reference, predictions, image=None):
         with Image.open(image) as frame:
             if frame.size != SIZE:
                 raise ValueError('Wrong wall image dimensions')
-    old_sha, truth_sha, image_sha = digest(previous), digest(truth), digest(image) if image else None
+    old_sha, truth_sha, image_sha = digest(previous), sha256(map_bytes(truth)).hexdigest(), digest(image) if image else None
     runs = {}
     for name, path in predictions:
         if not name or name in runs:
@@ -180,12 +188,22 @@ def benchmark(previous, truth, version, reference, predictions, image=None):
                 truthSha256=truth_sha, imageSha256=image_sha, runs=runs)
 
 
+def benchmark_target(root, version):
+    """Pin the image and labels used by the original v11 inference fixture."""
+    if version == '2026-12-v11':
+        return (root/'reviews/2026-12-v11-recheck/publication-geometry.json',
+                root/'reviews/2026-12-v11-reviewed/wall_registered.jpg')
+    return root/'src/data/walls'/version/'holds.json', root/'public/wall/versions'/version/'wall.jpg'
+
+
 def historical(root):
     maps = root/'src/data/walls'
-    return [benchmark(maps/ref/'holds.json', maps/version/'holds.json', version, ref,
-                      [('archived', root/'reviews'/folder/'sam2-proposals.json')],
-                      root/'public/wall/versions'/version/'wall.jpg')
-            for ref, version, folder in HISTORY]
+    results = []
+    for ref, version, folder in HISTORY:
+        truth, image = benchmark_target(root, version)
+        predictions = [('archived', root/'reviews'/folder/'sam2-proposals.json')]
+        results.append(benchmark(maps/ref/'holds.json', truth, version, ref, predictions, image))
+    return results
 
 
 def main():

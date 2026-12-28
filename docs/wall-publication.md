@@ -1,7 +1,7 @@
 # Wall publication, route compatibility and Upgrade
 
 The current physical wall is `2026-12-v11`. The homepage uses its reviewed image
-and [936 reviewed polygons](../reviews/2026-12-v11-recheck/README.md). Explore lists all routes for the wall, including outdated ones.
+and [940 reviewed polygons](../reviews/2026-12-v11-correction/README.md). Explore lists all routes for the wall, including outdated ones.
 The footer's Browse wall history links retain access to earlier wall images, including v8 and v7.
 
 The [v8 publication record](../reviews/2026-11-v8-publication/README.md) records
@@ -17,6 +17,14 @@ and route migration verification.
 The [v11 publication record](../reviews/2026-12-v11-publication/README.md) records
 the final human review, five user-confirmed replacement/rotation IDs and
 the December 13 photo date displayed beneath the homepage wall.
+
+## Same-wall corrections
+
+Revision 3 restores a clipped foothold and adds four missing annotations.
+The original 936 entries and the physical wall date are unchanged. Release the
+updated backend catalog before the frontend. This additive correction has no
+route migration or new wall version. Use the corrected image and map for the
+next physical update.
 
 ## Publication gate
 

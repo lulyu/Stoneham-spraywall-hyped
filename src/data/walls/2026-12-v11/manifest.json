@@ -4,17 +4,19 @@
   "gymId": "stoneham-crg",
   "wallId": "spray-wall-1",
   "image": "wall/versions/2026-12-v11/wall.jpg",
-  "imageSha256": "3d175442ab8ff401a583f4c69cfca74576493379ac750335d77fc6a09ee82d5b",
+  "imageSha256": "1c89a0919b3066a8e936839096145d1827202553f3ba52196a04aa41b9a2f929",
   "checkpointSha256": "8dc5225e22036be3aaf7fb46433cbeff2a2f1dbf88fdaa24bb815f82566cc8f2",
   "sourceHumanCheckpointSha256": "bd67f3bec9c8c381c1d6d664ed9c9982b1b97936561062726eefdd44284dc296",
   "sourceSessionId": "a0f0a221f6b55e20a7f6d3f180204196b3a9d8fe6ba03bc3f8a11284ed4a719a",
   "reviewRevision": 1049,
   "reviewerKind": "human-and-assistant",
-  "holdCount": 936,
+  "holdCount": 940,
   "updatedAt": "2026-12-13",
   "publishedAt": "2026-12-14",
   "routeMigration": "hold-id-compatibility",
   "reviewArchive": "reviews/2026-12-v11-recheck",
   "publicationRecord": "reviews/2026-12-v11-publication/README.md",
-  "annotationRevision": 2
+  "annotationRevision": 3,
+  "correctionArchive": "reviews/2026-12-v11-correction",
+  "correctionSha256": "7d1e2babd0e59a385fb629410922547c6562a8b816d6b0ec2700bae5acd12ab0"
 }
