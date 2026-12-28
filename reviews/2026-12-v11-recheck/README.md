@@ -7,7 +7,7 @@ No other proposed mask becomes active without an explicit review event.
 
 The original export is preserved in review-progress.json. The derived checkpoint
 adds one attributed event. Run `node reviews/2026-12-v11-recheck/validate.mjs`
-from the repository root to replay and compare with the live dataset. The
+from the repository root to replay and compare with the archived revision 2 dataset. The
 parent archive supplies the unchanged frame, coverage, old map and queue.
 
 ## Release verification
