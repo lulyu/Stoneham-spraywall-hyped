@@ -16,7 +16,27 @@ click dismissal and focus restoration. Its entrance animation respects reduced
 motion. While setting a route, the wall keeps its shorter editor layout; an
 expired session exposes Sign in again without losing the draft.
 
+## Loading the wall image
+
+The homepage preloads a 1600-pixel WebP before React starts. A low-priority
+JPEG loads in the same wall stage. The preview stays visible until the browser
+decodes the full image. Both layers share the wall transform and polygon
+overlay, so zoom, selections and tap coordinates survive the switch. If either
+download fails the other image can still display. History links and annotation
+sessions skip the homepage preload.
+
+Vite uses the active entry in `backend/walls.json` and verifies its manifest
+image hash before generating both assets. Vercel caches only the content-addressed
+`/wall-cache/` images as immutable for one year. The canonical JPEG stays at its
+original URL for review tools. A photo correction changes the cache keys
+automatically. Restart the development server after changing the active image.
+
 ## Verification
+
+Run `node scripts/wall-loading-smoke.cjs` against a local Vite preview with
+Playwright and Chromium. It delays the JPEG during zoom, checks separate
+network failures and visits a historical wall.
+
 
 Run `npm ci`, `npm test` and `npm run build`. With a shared-mode development server
 configured using the existing public API/Cognito settings, run:
