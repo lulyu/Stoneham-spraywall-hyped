@@ -137,7 +137,9 @@ function WallViewer({
   highlightedHoldId: string | null
 }) {
   const holds=wall.holds
-  const wallImage=`${import.meta.env.BASE_URL}${wall.image}`
+  const progressive = wall.id === import.meta.env.WALL_IMAGE_VERSION
+  const wallImage = import.meta.env.BASE_URL + (progressive ? import.meta.env.WALL_FULL : wall.image)
+  const [showPreview, setShowPreview] = useState(progressive)
   const selectionGradientId = useId()
   const routeMaskId = useId()
   const [motionAllowed, setMotionAllowed] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -271,7 +273,17 @@ function WallViewer({
         className="wall-stage"
         style={{ width: WALL_WIDTH, height: WALL_HEIGHT, transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}
       >
-        <img src={wallImage} className="wall-image" alt="Stoneham spray wall" draggable={false} />
+        <img src={wallImage} className="wall-image" alt="Stoneham spray wall" draggable={false}
+          decoding="async" loading={progressive ? 'lazy' : 'eager'} fetchPriority={progressive ? 'low' : 'auto'}
+          onLoad={event => {
+            if (showPreview) {
+              // Keep the preview in place if the full image fails to decode.
+              void event.currentTarget.decode().then(() => setShowPreview(false)).catch(() => {})
+            }
+          }} />
+        {showPreview && <img className="wall-preview" alt="" draggable={false} fetchPriority="high"
+          src={import.meta.env.BASE_URL + import.meta.env.WALL_PREVIEW}
+          onError={() => setShowPreview(false)} />}
         <svg className="wall-overlay" viewBox={`0 0 ${WALL_WIDTH} ${WALL_HEIGHT}`}>
           <defs>
             {selectedHolds.length > 0 && <mask id={routeMaskId} className={`selection-outside-mask ${mode === 'browse' ? 'route-focus-mask' : ''}`} maskUnits="userSpaceOnUse"
