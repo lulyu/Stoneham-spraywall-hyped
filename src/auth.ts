@@ -20,6 +20,13 @@ async function completeLogin() {
     try {
       const user = await manager.signinRedirectCallback()
       routeId = (user.state as { routeId?: unknown } | undefined)?.routeId
+    } catch (error) {
+      // Show fixed copy instead of reflecting provider text or callback parameters.
+      const description = error instanceof Error ? error.message : ''
+      if (/email is already registered|registration in progress/i.test(description)) {
+        throw new Error('This email is registered or being registered. Sign in using your original method (Google or email and password).')
+      }
+      throw new Error('Sign-in failed. If you already have an account, use your original sign-in method.')
     } finally {
       const url = new URL(window.location.pathname, window.location.origin)
       if (typeof routeId === 'string' && routeId.length <= 200) url.searchParams.set('route', routeId)
@@ -36,7 +43,10 @@ manager?.events.addUserUnloaded(() => emitSessionEvent('signedout'))
 export const accessToken = () => sessionAccess.token()
 export async function signIn() {
   if (!manager) throw new Error('Login has not been configured yet.')
-  await manager.signinRedirect({ state: { routeId: new URLSearchParams(window.location.search).get('route') }, extraQueryParams: { identity_provider: 'Google' } })
+  // Let Cognito offer both email and Google on its hosted sign-in page.
+  await manager.signinRedirect({
+    state: { routeId: new URLSearchParams(window.location.search).get('route') },
+  })
 }
 export async function signOut() {
   if (!manager) return

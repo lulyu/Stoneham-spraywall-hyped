@@ -1,5 +1,58 @@
 # Cognito authentication layer
 
+## Hosted sign-in
+
+The public Cognito client uses authorization code flow with PKCE. The hosted
+page offers Google and email/password. Cognito handles passwords, email
+confirmation and recovery. Passwords require at least 12 characters including
+uppercase, lowercase, a number and a symbol. Recovery uses verified email.
+The pool requires verification before replacing an email address.
+
+## One sign-in method per email
+
+The [pre-signup trigger](../../backend/src/signup.ts) checks both native signup
+and first federated sign-in. Existing logins and administrative creation skip
+the check. No linking, password setup for Google users or automatic verification
+occurs. Ownership and admin access still depend on Cognito subjects and groups.
+Display names may repeat.
+
+- Compare email addresses after trimming, NFC normalization and lowercasing.
+  Preserve dots and plus tags. This comparison does not change login spelling
+  or the existing pool's case sensitivity.
+- Check all directory pages, including disabled and unconfirmed users, because
+  a case-sensitive filter could miss an existing address. A match blocks
+  creation and directs the user to their original method without naming the
+  provider on file. A rejection can reveal that an address is registered.
+  Complete outstanding confirmations or resolve stale registrations through
+  support. Never verify an unsolicited registration or transfer its data.
+- A conditional write reserves `SIGNUP#<SHA-256 of normalized address>` /
+  `RESERVATION` for 120 seconds to cover simultaneous signups. A failed attempt
+  can delay a retry. TTL removes expired rows later. Directory or storage
+  errors block creation. ListUsers is eventually consistent, so visibility
+  delays beyond the reservation remain a risk. This check runs at registration
+  only and cannot reconcile later provider email changes.
+- The paginated lookup suits the small current pool. Check trigger latency
+  against Cognito's five-second timeout as it grows. Move to a maintained
+  unique email index before directory size or signup volume becomes a bottleneck.
+
+## Email rollout
+
+1. Build a fresh ZIP and review the [stack change](../../infra/cloudformation/backend.json)
+   before deploying the frontend. Retain the pool, client, callbacks and Google
+   provider. Verify trigger invocation, pool-scoped ListUsers and conditional
+   PutItem access restricted to signup reservations.
+2. Use an isolated test pool, allowed callback and test inbox. Complete signup,
+   verification, logout, login and password reset. Separately check returning
+   Google sign-in and unchanged route ownership. Test both signup orders with
+   identical and mixed-case addresses, pending confirmation and concurrent
+   requests. Verify that conflicts create no second subject and the original
+   method still works. Check hosted error text and Google callback behavior.
+3. Check Cognito's own mail quotas. The direct SES helper does not handle hosted
+   confirmation or reset messages. The route-share and pagination-auth browser
+   fixtures simulate the provider. Production callbacks exclude preview domains.
+
+## Public identity
+
 Creator attribution resolves the route's `ownerId` (the verified Cognito subject),
 independently of its editable Setter field. When that account has no saved public
 display name, profile reads look up the exact subject in the configured user pool
@@ -47,7 +100,7 @@ checks have unit coverage; live testing with two Google accounts remains pending
 API Gateway verifies JWT signature, issuer, audience, expiry and the required
 stoneham-api/write scope on the explicit POST, PATCH and /v1/me routes. This scope
 requires a Cognito access token, not an ID token. Lambda only trusts the resulting
-authorizer context and separately checks ownership/group membership. The Lambda
+authorizer context and separately checks ownership/group membership. The main API Lambda
 execution role cannot manage Cognito users or group membership. The default
 route's handler also rejects writes without authorizer context, so an alternate
 URL cannot bypass the ownership checks.

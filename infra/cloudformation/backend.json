@@ -328,10 +328,12 @@
         "UserPoolName": {
           "Fn::Sub": "${AWS::StackName}-users"
         },
+        "LambdaConfig": { "PreSignUp": { "Fn::GetAtt": ["SignupGuard", "Arn"] } },
         "UserPoolTier": "ESSENTIALS",
         "UsernameAttributes": [
           "email"
         ],
+        "UserAttributeUpdateSettings": { "AttributesRequireVerificationBeforeUpdate": ["email"] },
         "AutoVerifiedAttributes": [
           "email"
         ],
@@ -345,7 +347,12 @@
           }
         },
         "AdminCreateUserConfig": {
-          "AllowAdminCreateUserOnly": true
+          "AllowAdminCreateUserOnly": false
+        },
+        "AccountRecoverySetting": {
+          "RecoveryMechanisms": [
+            { "Name": "verified_email", "Priority": 1 }
+          ]
         }
       }
     },
@@ -421,6 +428,7 @@
           "stoneham-api/write"
         ],
         "SupportedIdentityProviders": [
+          "COGNITO",
           "Google"
         ],
         "CallbackURLs": {
@@ -481,6 +489,112 @@
           "Fn::Sub": "${AWS::StackName}-${AWS::AccountId}"
         },
         "ManagedLoginVersion": 1
+      }
+    },
+    "SignupRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "Policies": [{
+          "PolicyName": "reserve-signup",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [{
+              "Effect": "Allow",
+              "Action": "dynamodb:PutItem",
+              "Resource": { "Fn::GetAtt": ["Table", "Arn"] },
+              "Condition": { "ForAllValues:StringLike": { "dynamodb:LeadingKeys": ["SIGNUP#*"] } }
+            }]
+          }
+        }],
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com"
+              },
+              "Action": "sts:AssumeRole"
+            }
+          ]
+        }
+      }
+    },
+    "SignupGuard": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Runtime": "nodejs24.x",
+        "Handler": "index.preSignup",
+        "Timeout": 10,
+        "MemorySize": 256,
+        "Role": {
+          "Fn::GetAtt": [
+            "SignupRole",
+            "Arn"
+          ]
+        },
+        "Code": {
+          "S3Bucket": {
+            "Ref": "ArtifactBucket"
+          },
+          "S3Key": {
+            "Ref": "ArtifactKey"
+          }
+        },
+        "Environment": {
+          "Variables": {
+            "DYNAMODB_TABLE": {
+              "Ref": "Table"
+            }
+          }
+        }
+      }
+    },
+    "SignupReadPolicy": {
+      "Type": "AWS::IAM::Policy",
+      "Properties": {
+        "Roles": [
+          {
+            "Ref": "SignupRole"
+          }
+        ],
+        "PolicyName": "lookup-pool-email",
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Action": [
+                "cognito-idp:ListUsers"
+              ],
+              "Resource": {
+                "Fn::GetAtt": [
+                  "UserPool",
+                  "Arn"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    "SignupPermission": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Ref": "SignupGuard"
+        },
+        "Principal": "cognito-idp.amazonaws.com",
+        "SourceAccount": {
+          "Ref": "AWS::AccountId"
+        },
+        "SourceArn": {
+          "Fn::GetAtt": [
+            "UserPool",
+            "Arn"
+          ]
+        }
       }
     },
     "JwtAuthorizer": {

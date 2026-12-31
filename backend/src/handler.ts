@@ -249,3 +249,5 @@ export async function handler(event: APIGatewayProxyEventV2): Promise<APIGateway
     return response(500, { error: 'internal server error', requestId })
   }
 }
+
+export { preSignup } from './signup'

@@ -17,11 +17,24 @@ in `backend/src/guardrails.ts` and can be adjusted in a reviewed deployment.
 | Admin operations | 30/minute |
 
 Conditional DynamoDB transactions share quota state across Lambda instances.
-`429` responses include a `Retry-After` header and `retryAfter` seconds in JSON.
+The main API’s `429` responses include a `Retry-After` header and `retryAfter` seconds in JSON.
 Expired quota buckets are ignored automatically by their window identity; table
 TTL removes the records later. There is no process-memory fallback. A database
 failure rejects the write. Anonymous/invalid-token writes remain unauthorized.
 These limits do not stop multiple-account abuse or cap cloud charges.
+
+## Shared SES limit
+
+All direct SES mail must use `sendSiteEmail` in `backend/src/email.ts`. Each
+call sends to one recipient and reserves one of 200 attempts per UTC day in
+DynamoDB under `QUOTA#SES` and `DAY#<UTC epoch day>`. The day key changes at
+00:00 UTC independently of TTL cleanup. A quota storage failure prevents sending.
+SES retries are disabled and failed attempts stay counted because delivery
+can succeed before a timeout.
+
+The helper is tested separately and currently has no deployed caller or SES
+permissions. Cognito's hosted signup and recovery messages use their own
+quotas. This cap does not constrain other AWS clients or total AWS costs.
 
 ## Stored community totals
 

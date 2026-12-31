@@ -15,9 +15,14 @@ Templates:
   least-privilege execution role, on-demand DynamoDB with GSI and PITR,
   and 14-day Lambda logs. The database is retained on deletion/replacement.
 
-Production CORS defaults to the existing Vercel production origin. The auth branch adds Cognito; see [rollout requirements](../../docs/design/auth.md).
-Cognito is deployed; real-user login verification and administrator assignment are pending. The frontend uses this API when `VITE_API_BASE_URL` is
+Production CORS defaults to the existing Vercel production origin. See the [Cognito rollout requirements](../../docs/design/auth.md#email-rollout).
+The frontend uses this API when `VITE_API_BASE_URL` is
 configured; without that variable it uses localStorage.
+
+The email rollout requires a fresh ZIP containing `index.handler` and
+`index.preSignup`. The trigger has a separate execution role. Cognito sends
+registration and recovery codes. Neither Lambda has permission to set
+passwords, link accounts or send SES mail.
 
 ## Rebuild and update
 

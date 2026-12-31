@@ -1,6 +1,5 @@
 const assert=require('node:assert/strict')
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE_PATH||'playwright')
-const holds=require('../src/data/polygons/holds.json')
 const api='https://kurd8a9bz9.execute-api.us-east-1.amazonaws.com'
 const authority='https://cognito-idp.us-east-1.amazonaws.com/us-east-1_fvraMpcpi'
 const domain='https://stoneham-spraywall-prod-010257981603.auth.us-east-1.amazoncognito.com'
@@ -41,11 +40,12 @@ async function openAccount(page) {
   await context.route(domain+'/oauth2/token',r=>{renewals++;return r.fulfill({status:400,json:{error:'invalid_grant'}})})
   await context.route(domain+'/oauth2/authorize**',r=>{
    const url=new URL(r.request().url())
+   assert.equal(url.searchParams.has('identity_provider'),false)
    assert.equal(url.searchParams.get('code_challenge_method'),'S256')
    assert(url.searchParams.get('state'))
-   return r.fulfill({contentType:'text/html',body:'<p>Mock Google login</p>'})
+   return r.fulfill({contentType:'text/html',body:'<p>Mock Cognito login</p>'})
   })
-  const records=Array.from({length:125},(_,i)=>({id:'p'+i,name:'Route '+i,grade:'V1',setter:'Tester',ownerId:'alice',revision:1,createdAt:'2026-11-03',holds:[]}))
+  const records=Array.from({length:125},(_,i)=>({id:'p'+i,name:'Route '+i,grade:'V1',setter:'Tester',ownerId:'alice',revision:1,createdAt:'2026-11-03',commentCount:0,ratingAverage:null,ratingCount:0,holds:[]}))
   let failPage=true,firstSave=true,saved,releaseOld
   let deferPage=false,pageRequests=0
   await context.route(api+'/**',async route=>{
@@ -54,7 +54,7 @@ async function openAccount(page) {
    const user=req.headers().authorization?.replace('Bearer token-','')||'anonymous'
    if(path==='/v1/me')return send(200,{userId:user,isAdmin:false})
    if(path==='/v1/me/profile')return send(200,{displayName:user,bio:''})
-   if(path.endsWith('/versions/2026-10-v4/problems')&&req.method()==='GET'){
+   if(path==='/v1/gyms/stoneham-crg/walls/spray-wall-1/problems'&&req.method()==='GET'){
     const cursor=url.searchParams.get('cursor')
     if(!cursor)return send(200,{items:records.slice(0,50),nextCursor:'page2'})
     pageRequests++

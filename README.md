@@ -8,7 +8,7 @@ A mobile-first route-setting app for the Stoneham CRG spray wall.
 
 - Pan and pinch to zoom on the real wall photo; tap holds to set a route with
   **Start**, **Finish**, **Hold**, and **Foot-only** roles.
-- Sign in with Google to save shared routes, edit your routes, and log sends,
+- Sign in with Google or a verified email and password to save routes, edit your routes, and log sends,
   enjoyment ratings, and comments. Browsing does not require sign-in.
 - Explore all routes on the latest wall. Outdated routes remain clickable and
   open on a compatible historical wall, with an old-wall notice. Routes with
@@ -25,6 +25,19 @@ A mobile-first route-setting app for the Stoneham CRG spray wall.
   Explore list behind a route. Click **Hyped** to return Home.
 - View public creator profiles and your own send history. Use **Browse wall
   history** at the bottom of the page to see earlier wall versions.
+
+## Signing in
+
+Choose **Login to set**. On the Cognito page, choose Google or enter your email
+and password. For a new email account, choose **Sign up** and verify the code
+sent to your inbox. **Forgot your password?** sends a reset code to the verified
+email address. Set your public display name under **Profile**.
+
+Use the same sign-in method each time. If you registered with Google, choose
+Google. If you registered with a password, enter your original email and
+password. A second registration with the same email, including different
+capitalization, is blocked. Finish any pending email confirmation before
+signing in. There is no account linking or conversion.
 
 ## Current wall and updates
 
@@ -155,7 +168,7 @@ installed elsewhere, and `CHROMIUM_PATH` for a system Chromium executable.
 | `reviews/` | Archived review checkpoints and confirmed geometry |
 
 Production uses **React + Vite on Vercel**, **API Gateway + Lambda + DynamoDB**,
-and **Cognito with Google sign-in**. Shared writes validate ownership and hold
+and **Cognito hosted sign-in**. Shared writes validate ownership and hold
 IDs on the backend. Revision checks protect against concurrent route edits;
 failed saves preserve the draft. Review checkpoints use IndexedDB with explicit
 exports for backup.
