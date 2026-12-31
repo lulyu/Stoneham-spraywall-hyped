@@ -36,7 +36,10 @@ manager?.events.addUserUnloaded(() => emitSessionEvent('signedout'))
 export const accessToken = () => sessionAccess.token()
 export async function signIn() {
   if (!manager) throw new Error('Login has not been configured yet.')
-  await manager.signinRedirect({ state: { routeId: new URLSearchParams(window.location.search).get('route') }, extraQueryParams: { identity_provider: 'Google' } })
+  // Let Cognito offer both email and Google on its hosted sign-in page.
+  await manager.signinRedirect({
+    state: { routeId: new URLSearchParams(window.location.search).get('route') },
+  })
 }
 export async function signOut() {
   if (!manager) return

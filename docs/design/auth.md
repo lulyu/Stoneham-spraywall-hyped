@@ -1,5 +1,36 @@
 # Cognito authentication layer
 
+## Hosted sign-in
+
+All sign-in and recovery entry points use the same Cognito authorization code
+flow with PKCE. Omitting the provider hint lets the hosted page show Google,
+email sign-in, self-registration and password recovery. The app and Lambda
+never receive passwords or confirmation codes.
+
+The existing pool uses email as the sign-in identifier. Cognito confirms new
+accounts by email and sends password reset codes only to verified email.
+Passwords require at least 12 characters with upper and lower case, a number
+and a symbol. Public display names are editable and may repeat. An email-only
+account can choose a name in Profile. Ownership stays bound to the Cognito
+subject. No automatic linking or ownership transfer occurs across providers.
+
+## Email rollout
+
+1. Apply the [backend template](../../infra/cloudformation/backend.json) to
+   the existing stack before releasing the frontend. Keep the current Lambda
+   artifact, pool, client, callbacks and Google provider. Check the change set
+   for unexpected replacements.
+2. Verify email delivery capacity and monitor signup and reset volume. Hosted
+   Cognito requests bypass the application's API Gateway write quotas.
+3. On an allowed callback origin, verify new account confirmation, sign-out,
+   password reset and re-entry, plus an existing Google account's routes.
+   Preview domains are outside the production callback allowlist.
+4. The route-share and pagination-auth browser fixtures mock the hosted page.
+   They verify authorization parameters and recovery state. Live confirmation
+   emails and password reset require a deployed pool and a test inbox.
+
+## Public identity
+
 Creator attribution resolves the route's `ownerId` (the verified Cognito subject),
 independently of its editable Setter field. When that account has no saved public
 display name, profile reads look up the exact subject in the configured user pool

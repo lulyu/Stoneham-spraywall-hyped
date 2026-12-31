@@ -76,12 +76,19 @@ const app = process.env.APP_URL || 'http://localhost:5182'
   await context.route(authority+'/.well-known/openid-configuration', route => route.fulfill({ json: {
     issuer:authority, authorization_endpoint:domain+'/oauth2/authorize', token_endpoint:domain+'/oauth2/token', jwks_uri:authority+'/.well-known/jwks.json',
   } }))
-  await context.route(domain+'/oauth2/authorize**', route => route.fulfill({ contentType:'text/html', body:'<p>Mock Google sign in</p>' }))
+  await context.route(domain+'/oauth2/authorize**', route => route.fulfill({ contentType:'text/html', body:'<p>Mock Cognito sign in</p>' }))
   await direct.getByRole('button', { name: 'Login to set', exact: true }).click()
   await direct.waitForURL(url => url.hostname === new URL(domain).hostname)
   // OIDC stores caller state on the app origin before redirecting.
   await page.goto(app)
-  const stateId=new URL(direct.url()).searchParams.get('state')
+  const params = new URL(direct.url()).searchParams
+  assert.equal(params.has('identity_provider'), false)
+  assert.equal(params.has('idp_identifier'), false)
+  assert.equal(params.get('response_type'), 'code')
+  assert.equal(params.get('code_challenge_method'), 'S256')
+  assert(params.get('code_challenge'))
+  assert(params.get('scope').split(' ').includes('stoneham-api/write'))
+  const stateId = params.get('state')
   // OIDC state uses localStorage by default; return to the app origin to inspect it.
   await direct.goto(app)
   const loginState=await direct.evaluate(id => JSON.parse(localStorage.getItem('oidc.'+id)), stateId)

@@ -345,7 +345,12 @@
           }
         },
         "AdminCreateUserConfig": {
-          "AllowAdminCreateUserOnly": true
+          "AllowAdminCreateUserOnly": false
+        },
+        "AccountRecoverySetting": {
+          "RecoveryMechanisms": [
+            { "Name": "verified_email", "Priority": 1 }
+          ]
         }
       }
     },
@@ -421,6 +426,7 @@
           "stoneham-api/write"
         ],
         "SupportedIdentityProviders": [
+          "COGNITO",
           "Google"
         ],
         "CallbackURLs": {
