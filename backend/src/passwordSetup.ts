@@ -4,7 +4,7 @@ import {
   AdminGetUserCommand, AdminSetUserPasswordCommand, AdminUpdateUserAttributesCommand,
   CognitoIdentityProviderClient, ListUsersCommand,
 } from '@aws-sdk/client-cognito-identity-provider'
-import { SESv2Client, SendEmailCommand } from '@aws-sdk/client-sesv2'
+import { sendSiteEmail } from './email'
 import { UpdateCommand } from '@aws-sdk/lib-dynamodb'
 import { requireIdentity } from './auth'
 import { guardWrite } from './guardrails'
@@ -12,7 +12,6 @@ import { client, tableName } from './storage'
 import { ApiError } from './walls'
 
 const accounts = new CognitoIdentityProviderClient({ maxAttempts: 2 })
-const mail = new SESv2Client({ maxAttempts: 2 })
 const options = { 'content-type': 'application/json', 'cache-control': 'no-store' }
 const reply = (statusCode: number, data: object) => ({ statusCode, headers: options, body: JSON.stringify(data) })
 
@@ -75,19 +74,14 @@ async function setup(event: APIGatewayProxyEventV2) {
   if (start) {
     const challenge = randomBytes(32).toString('hex')
     const code = String(randomInt(10000000, 100000000))
-    await client.send(new UpdateCommand({
-      ...row,
-      ConditionExpression: 'attribute_not_exists(sentAt) OR sentAt <= :cutoff',
-      UpdateExpression: 'SET sentAt=:now, expiresAt=:end, attempts=:zero, verifier=:hash',
-      ExpressionAttributeValues: { ':cutoff': now - 60, ':now': now, ':end': now + 600, ':zero': 0, ':hash': verifier(challenge, code) },
-    }))
-    await mail.send(new SendEmailCommand({
-      FromEmailAddress: process.env.SETUP_SENDER,
-      Destination: { ToAddresses: [email] },
-      Content: { Simple: { Subject: { Data: 'Hyped password setup' }, Body: { Text: {
-        Data: `Your Hyped password setup code is ${code}. It expires in 10 minutes. Never share this code. If you did not request it, ignore this message.`,
-      } } } },
-    }))
+    await sendSiteEmail(email, 'Hyped password setup',
+      `Your Hyped password setup code is ${code}. It expires in 10 minutes. Never share this code. If you did not request it, ignore this message.`,
+      { Update: {
+        ...row,
+        ConditionExpression: 'attribute_not_exists(sentAt) OR sentAt <= :cutoff',
+        UpdateExpression: 'SET sentAt=:now, expiresAt=:end, attempts=:zero, verifier=:hash',
+        ExpressionAttributeValues: { ':cutoff': now - 60, ':now': now, ':end': now + 600, ':zero': 0, ':hash': verifier(challenge, code) },
+      } })
     return { challenge }
   }
   let input
@@ -127,7 +121,7 @@ export async function passwordHandler(event: APIGatewayProxyEventV2) {
     // SDK exceptions and request bodies can contain credentials. Never log or echo them.
     const name = (error as Error)?.name
     if (name === 'ConditionalCheckFailedException') {
-      return event.rawPath.endsWith('/code') ? reply(429, {error:'Wait a minute before requesting another code.'}) : reply(400, {error:expired().message})
+      return reply(400, {error:expired().message})
     }
     if (name === 'InvalidPasswordException') return reply(400, {error:'Choose another password and request a new code.'})
     return reply(503, {error:'Could not complete password setup. Please request a fresh code later.'})

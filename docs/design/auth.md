@@ -22,7 +22,10 @@ subject and username, a unique email lookup and authentication within 15 minutes
 
 - `POST /v1/me/password/code` sends an eight-digit code to the address fetched
   from Cognito. Keep the returned random challenge in browser memory. A resend
-  replaces the previous challenge after a 60-second cooldown.
+  replaces the previous challenge after a 60-second cooldown. Delivery also
+  requires a slot in the [shared SES limit](community-guardrails.md#shared-ses-limit).
+  When exhausted, new requests return HTTP 429 until 00:00 UTC. Previously
+  issued codes can still be confirmed within their validity window.
 - `POST /v1/me/password/confirm` accepts challenge, code and password over TLS.
   The browser and dedicated Lambda process these transiently. Never enable
   request-body logging. DynamoDB stores a verifier bound to the account, email
