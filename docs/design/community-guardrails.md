@@ -13,11 +13,13 @@ in `backend/src/guardrails.ts` and can be adjusted in a reviewed deployment.
 | Ratings | 30/minute |
 | Edits and comment deletion | 30/minute |
 | Profile changes | 10/minute |
+| Password code requests | 5/hour and 10/UTC day, plus a 60-second cooldown |
+| Password confirmation | Shares the edits limit, up to five attempts per code |
 | Sends | 60/minute |
 | Admin operations | 30/minute |
 
 Conditional DynamoDB transactions share quota state across Lambda instances.
-`429` responses include a `Retry-After` header and `retryAfter` seconds in JSON.
+The main API’s `429` responses include a `Retry-After` header and `retryAfter` seconds in JSON.
 Expired quota buckets are ignored automatically by their window identity; table
 TTL removes the records later. There is no process-memory fallback. A database
 failure rejects the write. Anonymous/invalid-token writes remain unauthorized.

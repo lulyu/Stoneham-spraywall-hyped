@@ -33,8 +33,11 @@ and password. For a new email account, choose **Sign up** and verify the code
 sent to your inbox. **Forgot your password?** sends a reset code to the verified
 email address. Set your public display name under **Profile**.
 
-If you already use Google, keep choosing Google to access your routes and sends.
-Signing up separately with the same email does not link accounts.
+Already using Google? Sign in with Google, then open **Profile → Login &
+security → Set password**. Enter the code sent to your existing email and
+choose a password. Both methods use the same routes, sends and profile.
+Disconnecting Google will leave password access active. Separate registrations
+do not merge accounts.
 
 ## Current wall and updates
 

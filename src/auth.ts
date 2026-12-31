@@ -41,6 +41,12 @@ export async function signIn() {
     state: { routeId: new URLSearchParams(window.location.search).get('route') },
   })
 }
+// Only an explicit reauthentication for password setup directs the user to Google.
+export async function signInWithGoogle() {
+  if (!manager) throw new Error('Login has not been configured yet.')
+  await manager.signinRedirect({ extraQueryParams: { identity_provider: 'Google' } })
+}
+
 export async function signOut() {
   if (!manager) return
   const metadata = await manager.metadataService.getMetadata()
@@ -58,6 +64,7 @@ export async function accountDetails() {
   const user = await manager?.getUser()
   return {
     displayName: typeof user?.profile.name === 'string' ? user.profile.name.slice(0, 60) : '',
+    google: /^google_/i.test(String(user?.profile['cognito:username'] ?? '')),
     email: typeof user?.profile.email === 'string' ? user.profile.email : '',
   }
 }

@@ -4,8 +4,8 @@
 
 All sign-in and recovery entry points use the same Cognito authorization code
 flow with PKCE. Omitting the provider hint lets the hosted page show Google,
-email sign-in, self-registration and password recovery. The app and Lambda
-never receive passwords or confirmation codes.
+email sign-in, self-registration and password recovery. Cognito handles credentials and codes
+for these hosted flows. First-time password setup in Profile is separate.
 
 The existing pool uses email as the sign-in identifier. Cognito confirms new
 accounts by email and sends password reset codes only to verified email.
@@ -14,20 +14,53 @@ and a symbol. Public display names are editable and may repeat. An email-only
 account can choose a name in Profile. Ownership stays bound to the Cognito
 subject. No automatic linking or ownership transfer occurs across providers.
 
+## Adding a password to an existing Google account
+
+Profile → Login & security → Set password calls two JWT-protected endpoints
+with the write scope. Both require an enabled Google-only profile, a matching
+subject and username, a unique email lookup and authentication within 15 minutes.
+
+- `POST /v1/me/password/code` sends an eight-digit code to the address fetched
+  from Cognito. Keep the returned random challenge in browser memory. A resend
+  replaces the previous challenge after a 60-second cooldown.
+- `POST /v1/me/password/confirm` accepts challenge, code and password over TLS.
+  The browser and dedicated Lambda process these transiently. Never enable
+  request-body logging. DynamoDB stores a verifier bound to the account, email
+  and authentication time under `PASSWORD#<sub>` / `SETUP`. A conditional write
+  enforces five attempts and ten minutes. A correct code is consumed before
+  marking the address verified and setting the permanent password. Request a
+  new code after a failed write. Existing passwords use hosted recovery.
+
+Only the dedicated setup role can update user attributes and set passwords in
+this pool. Cognito IAM grants these operations pool-wide, so the handler must
+derive the target from the authorized session. The pre-signup function can
+only list users. It rejects detected email matches on native signup. ListUsers
+is eventually consistent and casing or races can defeat that check. Never use
+email equality to grant ownership or merge users.
+
+[AdminSetUserPassword](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_AdminSetUserPassword.html)
+changes EXTERNAL_PROVIDER to CONFIRMED while preserving the subject. AWS
+discourages this because access can diverge from the external provider.
+Here an independent login is intentional. Revoking Google alone leaves
+password access active, including any admin privileges. Disable the account
+in Cognito when revoking all access and account for outstanding tokens.
+
 ## Email rollout
 
-1. Apply the [backend template](../../infra/cloudformation/backend.json) to
-   the existing stack before releasing the frontend. Keep the current Lambda
-   artifact, pool, client, callbacks and Google provider. Check the change set
-   for unexpected replacements.
-2. Verify email delivery capacity and monitor signup and reset volume. Hosted
-   Cognito requests bypass the application's API Gateway write quotas.
-3. On an allowed callback origin, verify new account confirmation, sign-out,
-   password reset and re-entry, plus an existing Google account's routes.
-   Preview domains are outside the production callback allowlist.
-4. The route-share and pagination-auth browser fixtures mock the hosted page.
-   They verify authorization parameters and recovery state. Live confirmation
-   emails and password reset require a deployed pool and a test inbox.
+1. In us-east-1 verify the SES domain climbhyped.com and production sending
+   access for no-reply@climbhyped.com. Check Cognito's separate signup and
+   recovery email quotas. Hosted flows bypass application write quotas.
+2. Build a new backend ZIP with all three handlers. Use the
+   [backend template](../../infra/cloudformation/backend.json) before releasing
+   the frontend. Review the change set to retain the pool, client, callbacks
+   and Google provider. Check the trigger invocation permission.
+3. In a test pool with an allowed callback and test inbox, confirm native signup,
+   sign-out and reset. Check duplicate signup using an existing Google email,
+   add a password via Profile, then sign in both ways and compare subjects,
+   routes and sends. Verify password recovery after another Google login.
+   Production callbacks exclude preview domains.
+4. The route-share, pagination-auth and password-setup browser fixtures use
+   mocks. They cannot validate live delivery, IAM or Cognito alias behavior.
 
 ## Public identity
 
@@ -78,7 +111,7 @@ checks have unit coverage; live testing with two Google accounts remains pending
 API Gateway verifies JWT signature, issuer, audience, expiry and the required
 stoneham-api/write scope on the explicit POST, PATCH and /v1/me routes. This scope
 requires a Cognito access token, not an ID token. Lambda only trusts the resulting
-authorizer context and separately checks ownership/group membership. The Lambda
+authorizer context and separately checks ownership/group membership. The main API Lambda
 execution role cannot manage Cognito users or group membership. The default
 route's handler also rejects writes without authorizer context, so an alternate
 URL cannot bypass the ownership checks.

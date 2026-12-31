@@ -290,3 +290,7 @@ body:has(.public-profile-dialog[open]) { overflow: hidden; }
 .public-profile-route-links a:hover { text-decoration: underline; }
 .public-profile-route-links .profile-route-grade { color: #a4ae98; white-space: nowrap; }
 .public-profile-route-links a:focus-visible { outline: 2px solid #c9ff53; outline-offset: 2px; }
+
+.login-security { margin: 20px 0; padding: 14px 0; border-block: 1px solid #34382e; overflow-wrap: anywhere; }
+.login-security summary { cursor: pointer; font-weight: 700; }
+.login-security p { font-size: 14px; line-height: 1.5; }

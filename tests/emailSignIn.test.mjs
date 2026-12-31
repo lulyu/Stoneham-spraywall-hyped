@@ -22,3 +22,19 @@ test('one public OAuth code client supports local and Google identities', () => 
   assert.equal(client.GenerateSecret, false)
   assert.equal(client.PreventUserExistenceErrors, 'ENABLED')
 })
+
+test('password setup requires an authorized API request and uses an isolated role', () => {
+  for (const route of ['PasswordCodeRoute', 'PasswordConfirmRoute']) {
+    const p = Resources[route].Properties
+    assert.equal(p.AuthorizationType, 'JWT')
+    assert.deepEqual(p.AuthorizationScopes, ['stoneham-api/write'])
+    assert.deepEqual(p.AuthorizerId, {Ref:'JwtAuthorizer'})
+    assert.deepEqual(p.Target, {'Fn::Sub':'integrations/${PasswordIntegration}'})
+  }
+  assert.deepEqual(pool.LambdaConfig.PreSignUp, {'Fn::GetAtt':['SignupGuard','Arn']})
+  assert.equal(Resources.PasswordFunction.Properties.Handler, 'index.passwordHandler')
+  const actions = name => Resources[name].Properties.Policies.flatMap(p=>p.PolicyDocument.Statement).flatMap(s=>s.Action)
+  assert(actions('PasswordRole').includes('cognito-idp:AdminSetUserPassword'))
+  assert(!actions('Role').includes('cognito-idp:AdminSetUserPassword'))
+  assert(!actions('PasswordRole').includes('cognito-idp:AdminAddUserToGroup'))
+})
