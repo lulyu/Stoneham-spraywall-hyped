@@ -250,4 +250,4 @@ export async function handler(event: APIGatewayProxyEventV2): Promise<APIGateway
   }
 }
 
-export { preSignup, passwordHandler } from './passwordSetup'
+export { preSignup } from './signup'

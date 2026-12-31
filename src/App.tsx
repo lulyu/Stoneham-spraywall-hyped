@@ -350,7 +350,6 @@ type ScreenSnapshot = {
 function App() {
   const [identity, setIdentity] = useState<{ userId: string; isAdmin: boolean } | null>(null)
   const [profile, setProfile] = useState<UserProfile>({ displayName: '', bio: '' })
-  const [googleAccount, setGoogleAccount] = useState(false)
   const [email, setEmail] = useState('')
   const [showProfile, setShowProfile] = useState(false)
   const [profileVisited, setProfileVisited] = useState(false)
@@ -632,7 +631,6 @@ function App() {
           nextProfile = { ...saved, displayName: saved.displayName || details.displayName }
         } catch { warning = 'Could not load your profile. Refresh to retry.' }
         if (!current()) return
-        setGoogleAccount(details.google)
         setEmail(details.email); setProfile(nextProfile); setIdentity(value)
         setNeedsSignIn(false); setAuthError(warning)
         const recovery = readRecoveryDraft(window.sessionStorage, value.userId, validHoldIds,recoveryKey)
@@ -937,7 +935,7 @@ function App() {
       {authError && <p role="alert" className="error-message auth-notice">{authError}</p>}
       {profileNotice && <p className="profile-notice" role="status">{profileNotice}</p>}
       {(showProfile || profileVisited) && (identity || needsSignIn) && <div hidden={!showProfile}>
-      <Profile key={`${identity?.userId ?? 'signed-out'}:${profileVisit}`} baseUrl={apiBaseUrl} initial={profile} email={email} googleAccount={showProfile && googleAccount} userId={identity?.userId} isAdmin={identity?.isAdmin}
+      <Profile key={`${identity?.userId ?? 'signed-out'}:${profileVisit}`} baseUrl={apiBaseUrl} initial={profile} email={email} userId={identity?.userId} isAdmin={identity?.isAdmin}
         onClose={goBack} onOpenSend={async (id) => {
           const sequence = ++selectionSequence.current
           const problem = await problemStore.get(id)

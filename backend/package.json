@@ -8,7 +8,7 @@
     "build": "npm run generate:wall-catalog && esbuild src/handler.ts --bundle --platform=node --target=node24 --format=cjs --outfile=dist/index.js",
     "typecheck": "npm run generate:wall-catalog && tsc --noEmit",
     "clean": "node -e \"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true});fs.rmSync('src/generated/wallCatalog.ts',{force:true})\"",
-    "test": "npm run generate:wall-catalog && esbuild src/handler.ts --bundle --packages=external --platform=node --target=node24 --format=cjs --outfile=dist/test-handler.cjs && node --test tests/*.test.cjs"
+    "test": "npm run generate:wall-catalog && esbuild src/handler.ts --bundle --packages=external --platform=node --target=node24 --format=cjs --outfile=dist/test-handler.cjs && esbuild src/email.ts --bundle --packages=external --platform=node --target=node24 --format=cjs --outfile=dist/test-email.cjs && node --test tests/*.test.cjs"
   },
   "dependencies": {
     "@aws-sdk/client-cognito-identity-provider": "3.1161.0",

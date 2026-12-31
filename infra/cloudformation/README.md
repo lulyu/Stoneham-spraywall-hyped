@@ -19,10 +19,10 @@ Production CORS defaults to the existing Vercel production origin. See the [Cogn
 The frontend uses this API when `VITE_API_BASE_URL` is
 configured; without that variable it uses localStorage.
 
-The email rollout requires a fresh ZIP containing `index.handler`,
-`index.preSignup` and `index.passwordHandler` with separate execution roles.
-Verify the SES domain and sending access before enabling password setup.
-The stack does not provision SES identities or request production access.
+The email rollout requires a fresh ZIP containing `index.handler` and
+`index.preSignup`. The trigger has a separate execution role. Cognito sends
+registration and recovery codes. Neither Lambda has permission to set
+passwords, link accounts or send SES mail.
 
 ## Rebuild and update
 

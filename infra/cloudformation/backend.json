@@ -333,6 +333,7 @@
         "UsernameAttributes": [
           "email"
         ],
+        "UserAttributeUpdateSettings": { "AttributesRequireVerificationBeforeUpdate": ["email"] },
         "AutoVerifiedAttributes": [
           "email"
         ],
@@ -493,6 +494,18 @@
     "SignupRole": {
       "Type": "AWS::IAM::Role",
       "Properties": {
+        "Policies": [{
+          "PolicyName": "reserve-signup",
+          "PolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [{
+              "Effect": "Allow",
+              "Action": "dynamodb:PutItem",
+              "Resource": { "Fn::GetAtt": ["Table", "Arn"] },
+              "Condition": { "ForAllValues:StringLike": { "dynamodb:LeadingKeys": ["SIGNUP#*"] } }
+            }]
+          }
+        }],
         "AssumeRolePolicyDocument": {
           "Version": "2012-10-17",
           "Statement": [
@@ -582,206 +595,6 @@
             "Arn"
           ]
         }
-      }
-    },
-    "PasswordRole": {
-      "Type": "AWS::IAM::Role",
-      "Properties": {
-        "AssumeRolePolicyDocument": {
-          "Version": "2012-10-17",
-          "Statement": [
-            {
-              "Effect": "Allow",
-              "Principal": {
-                "Service": "lambda.amazonaws.com"
-              },
-              "Action": "sts:AssumeRole"
-            }
-          ]
-        },
-        "Policies": [
-          {
-            "PolicyName": "password-setup",
-            "PolicyDocument": {
-              "Version": "2012-10-17",
-              "Statement": [
-                {
-                  "Effect": "Allow",
-                  "Action": [
-                    "cognito-idp:AdminGetUser",
-                    "cognito-idp:ListUsers",
-                    "cognito-idp:AdminSetUserPassword",
-                    "cognito-idp:AdminUpdateUserAttributes"
-                  ],
-                  "Resource": {
-                    "Fn::GetAtt": [
-                      "UserPool",
-                      "Arn"
-                    ]
-                  }
-                },
-                {
-                  "Effect": "Allow",
-                  "Action": [
-                    "dynamodb:GetItem"
-                  ],
-                  "Resource": {
-                    "Fn::GetAtt": [
-                      "Table",
-                      "Arn"
-                    ]
-                  },
-                  "Condition": {
-                    "ForAllValues:StringLike": {
-                      "dynamodb:LeadingKeys": [
-                        "USER#*"
-                      ]
-                    }
-                  }
-                },
-                {
-                  "Effect": "Allow",
-                  "Action": [
-                    "dynamodb:UpdateItem"
-                  ],
-                  "Resource": {
-                    "Fn::GetAtt": [
-                      "Table",
-                      "Arn"
-                    ]
-                  },
-                  "Condition": {
-                    "ForAllValues:StringLike": {
-                      "dynamodb:LeadingKeys": [
-                        "PASSWORD#*",
-                        "QUOTA#*"
-                      ]
-                    }
-                  }
-                },
-                {
-                  "Effect": "Allow",
-                  "Action": [
-                    "ses:SendEmail"
-                  ],
-                  "Resource": {
-                    "Fn::Sub": "arn:${AWS::Partition}:ses:${AWS::Region}:${AWS::AccountId}:identity/climbhyped.com"
-                  },
-                  "Condition": {
-                    "StringEquals": {
-                      "ses:FromAddress": "no-reply@climbhyped.com"
-                    }
-                  }
-                }
-              ]
-            }
-          }
-        ]
-      }
-    },
-    "PasswordFunction": {
-      "Type": "AWS::Lambda::Function",
-      "Properties": {
-        "Runtime": "nodejs24.x",
-        "Handler": "index.passwordHandler",
-        "Timeout": 10,
-        "MemorySize": 256,
-        "Role": {
-          "Fn::GetAtt": [
-            "PasswordRole",
-            "Arn"
-          ]
-        },
-        "Code": {
-          "S3Bucket": {
-            "Ref": "ArtifactBucket"
-          },
-          "S3Key": {
-            "Ref": "ArtifactKey"
-          }
-        },
-        "Environment": {
-          "Variables": {
-            "DYNAMODB_TABLE": {
-              "Ref": "Table"
-            },
-            "COGNITO_USER_POOL_ID": {
-              "Ref": "UserPool"
-            },
-            "SETUP_SENDER": "no-reply@climbhyped.com"
-          }
-        }
-      }
-    },
-    "PasswordIntegration": {
-      "Type": "AWS::ApiGatewayV2::Integration",
-      "Properties": {
-        "ApiId": {
-          "Ref": "Api"
-        },
-        "IntegrationType": "AWS_PROXY",
-        "IntegrationUri": {
-          "Fn::GetAtt": [
-            "PasswordFunction",
-            "Arn"
-          ]
-        },
-        "IntegrationMethod": "POST",
-        "PayloadFormatVersion": "2.0"
-      }
-    },
-    "PasswordPermission": {
-      "Type": "AWS::Lambda::Permission",
-      "Properties": {
-        "FunctionName": {
-          "Ref": "PasswordFunction"
-        },
-        "Action": "lambda:InvokeFunction",
-        "Principal": "apigateway.amazonaws.com",
-        "SourceAccount": {
-          "Ref": "AWS::AccountId"
-        },
-        "SourceArn": {
-          "Fn::Sub": "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*/POST/v1/me/password/*"
-        }
-      }
-    },
-    "PasswordCodeRoute": {
-      "Type": "AWS::ApiGatewayV2::Route",
-      "Properties": {
-        "ApiId": {
-          "Ref": "Api"
-        },
-        "RouteKey": "POST /v1/me/password/code",
-        "Target": {
-          "Fn::Sub": "integrations/${PasswordIntegration}"
-        },
-        "AuthorizationType": "JWT",
-        "AuthorizerId": {
-          "Ref": "JwtAuthorizer"
-        },
-        "AuthorizationScopes": [
-          "stoneham-api/write"
-        ]
-      }
-    },
-    "PasswordConfirmRoute": {
-      "Type": "AWS::ApiGatewayV2::Route",
-      "Properties": {
-        "ApiId": {
-          "Ref": "Api"
-        },
-        "RouteKey": "POST /v1/me/password/confirm",
-        "Target": {
-          "Fn::Sub": "integrations/${PasswordIntegration}"
-        },
-        "AuthorizationType": "JWT",
-        "AuthorizerId": {
-          "Ref": "JwtAuthorizer"
-        },
-        "AuthorizationScopes": [
-          "stoneham-api/write"
-        ]
       }
     },
     "JwtAuthorizer": {

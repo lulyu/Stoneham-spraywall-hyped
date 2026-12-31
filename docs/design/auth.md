@@ -2,68 +2,54 @@
 
 ## Hosted sign-in
 
-All sign-in and recovery entry points use the same Cognito authorization code
-flow with PKCE. Omitting the provider hint lets the hosted page show Google,
-email sign-in, self-registration and password recovery. Cognito handles credentials and codes
-for these hosted flows. First-time password setup in Profile is separate.
+The public Cognito client uses authorization code flow with PKCE. The hosted
+page offers Google and email/password. Cognito handles passwords, email
+confirmation and recovery. Passwords require at least 12 characters including
+uppercase, lowercase, a number and a symbol. Recovery uses verified email.
+The pool requires verification before replacing an email address.
 
-The existing pool uses email as the sign-in identifier. Cognito confirms new
-accounts by email and sends password reset codes only to verified email.
-Passwords require at least 12 characters with upper and lower case, a number
-and a symbol. Public display names are editable and may repeat. An email-only
-account can choose a name in Profile. Ownership stays bound to the Cognito
-subject. No automatic linking or ownership transfer occurs across providers.
+## One sign-in method per email
 
-## Adding a password to an existing Google account
+The [pre-signup trigger](../../backend/src/signup.ts) checks both native signup
+and first federated sign-in. Existing logins and administrative creation skip
+the check. No linking, password setup for Google users or automatic verification
+occurs. Ownership and admin access still depend on Cognito subjects and groups.
+Display names may repeat.
 
-Profile → Login & security → Set password calls two JWT-protected endpoints
-with the write scope. Both require an enabled Google-only profile, a matching
-subject and username, a unique email lookup and authentication within 15 minutes.
-
-- `POST /v1/me/password/code` sends an eight-digit code to the address fetched
-  from Cognito. Keep the returned random challenge in browser memory. A resend
-  replaces the previous challenge after a 60-second cooldown. Delivery also
-  requires a slot in the [shared SES limit](community-guardrails.md#shared-ses-limit).
-  When exhausted, new requests return HTTP 429 until 00:00 UTC. Previously
-  issued codes can still be confirmed within their validity window.
-- `POST /v1/me/password/confirm` accepts challenge, code and password over TLS.
-  The browser and dedicated Lambda process these transiently. Never enable
-  request-body logging. DynamoDB stores a verifier bound to the account, email
-  and authentication time under `PASSWORD#<sub>` / `SETUP`. A conditional write
-  enforces five attempts and ten minutes. A correct code is consumed before
-  marking the address verified and setting the permanent password. Request a
-  new code after a failed write. Existing passwords use hosted recovery.
-
-Only the dedicated setup role can update user attributes and set passwords in
-this pool. Cognito IAM grants these operations pool-wide, so the handler must
-derive the target from the authorized session. The pre-signup function can
-only list users. It rejects detected email matches on native signup. ListUsers
-is eventually consistent and casing or races can defeat that check. Never use
-email equality to grant ownership or merge users.
-
-[AdminSetUserPassword](https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_AdminSetUserPassword.html)
-changes EXTERNAL_PROVIDER to CONFIRMED while preserving the subject. AWS
-discourages this because access can diverge from the external provider.
-Here an independent login is intentional. Revoking Google alone leaves
-password access active, including any admin privileges. Disable the account
-in Cognito when revoking all access and account for outstanding tokens.
+- Compare email addresses after trimming, NFC normalization and lowercasing.
+  Preserve dots and plus tags. This comparison does not change login spelling
+  or the existing pool's case sensitivity.
+- Check all directory pages, including disabled and unconfirmed users, because
+  a case-sensitive filter could miss an existing address. A match blocks
+  creation and directs the user to their original method without naming the
+  provider on file. A rejection can reveal that an address is registered.
+  Complete outstanding confirmations or resolve stale registrations through
+  support. Never verify an unsolicited registration or transfer its data.
+- A conditional write reserves `SIGNUP#<SHA-256 of normalized address>` /
+  `RESERVATION` for 120 seconds to cover simultaneous signups. A failed attempt
+  can delay a retry. TTL removes expired rows later. Directory or storage
+  errors block creation. ListUsers is eventually consistent, so visibility
+  delays beyond the reservation remain a risk. This check runs at registration
+  only and cannot reconcile later provider email changes.
+- The paginated lookup suits the small current pool. Check trigger latency
+  against Cognito's five-second timeout as it grows. Move to a maintained
+  unique email index before directory size or signup volume becomes a bottleneck.
 
 ## Email rollout
 
-1. In us-east-1 verify the SES domain climbhyped.com and production sending
-   access for no-reply@climbhyped.com. Check Cognito's separate signup and
-   recovery email quotas. Hosted flows bypass application write quotas.
-2. Build a new backend ZIP with all three handlers. Use the
-   [backend template](../../infra/cloudformation/backend.json) before releasing
-   the frontend. Review the change set to retain the pool, client, callbacks
-   and Google provider. Check the trigger invocation permission.
-3. In a test pool with an allowed callback and test inbox, confirm native signup,
-   sign-out and reset. Check duplicate signup using an existing Google email,
-   add a password via Profile, then sign in both ways and compare subjects,
-   routes and sends. Verify password recovery after another Google login.
-   Production callbacks exclude preview domains.
-4. The route-share, pagination-auth and password-setup browser fixtures use
-   mocks. They cannot validate live delivery, IAM or Cognito alias behavior.
+1. Build a fresh ZIP and review the [stack change](../../infra/cloudformation/backend.json)
+   before deploying the frontend. Retain the pool, client, callbacks and Google
+   provider. Verify trigger invocation, pool-scoped ListUsers and conditional
+   PutItem access restricted to signup reservations.
+2. Use an isolated test pool, allowed callback and test inbox. Complete signup,
+   verification, logout, login and password reset. Separately check returning
+   Google sign-in and unchanged route ownership. Test both signup orders with
+   identical and mixed-case addresses, pending confirmation and concurrent
+   requests. Verify that conflicts create no second subject and the original
+   method still works. Check hosted error text and Google callback behavior.
+3. Check Cognito's own mail quotas. The direct SES helper does not handle hosted
+   confirmation or reset messages. The route-share and pagination-auth browser
+   fixtures simulate the provider. Production callbacks exclude preview domains.
 
 ## Public identity
 

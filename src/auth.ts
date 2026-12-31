@@ -20,6 +20,13 @@ async function completeLogin() {
     try {
       const user = await manager.signinRedirectCallback()
       routeId = (user.state as { routeId?: unknown } | undefined)?.routeId
+    } catch (error) {
+      // Show fixed copy instead of reflecting provider text or callback parameters.
+      const description = error instanceof Error ? error.message : ''
+      if (/email is already registered|registration in progress/i.test(description)) {
+        throw new Error('This email is registered or being registered. Sign in using your original method (Google or email and password).')
+      }
+      throw new Error('Sign-in failed. If you already have an account, use your original sign-in method.')
     } finally {
       const url = new URL(window.location.pathname, window.location.origin)
       if (typeof routeId === 'string' && routeId.length <= 200) url.searchParams.set('route', routeId)
@@ -41,12 +48,6 @@ export async function signIn() {
     state: { routeId: new URLSearchParams(window.location.search).get('route') },
   })
 }
-// Only an explicit reauthentication for password setup directs the user to Google.
-export async function signInWithGoogle() {
-  if (!manager) throw new Error('Login has not been configured yet.')
-  await manager.signinRedirect({ extraQueryParams: { identity_provider: 'Google' } })
-}
-
 export async function signOut() {
   if (!manager) return
   const metadata = await manager.metadataService.getMetadata()
@@ -64,7 +65,6 @@ export async function accountDetails() {
   const user = await manager?.getUser()
   return {
     displayName: typeof user?.profile.name === 'string' ? user.profile.name.slice(0, 60) : '',
-    google: /^google_/i.test(String(user?.profile['cognito:username'] ?? '')),
     email: typeof user?.profile.email === 'string' ? user.profile.email : '',
   }
 }

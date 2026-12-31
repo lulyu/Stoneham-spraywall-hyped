@@ -33,11 +33,11 @@ and password. For a new email account, choose **Sign up** and verify the code
 sent to your inbox. **Forgot your password?** sends a reset code to the verified
 email address. Set your public display name under **Profile**.
 
-Already using Google? Sign in with Google, then open **Profile → Login &
-security → Set password**. Enter the code sent to your existing email and
-choose a password. Both methods use the same routes, sends and profile.
-Disconnecting Google will leave password access active. Separate registrations
-do not merge accounts.
+Use the same sign-in method each time. If you registered with Google, choose
+Google. If you registered with a password, enter your original email and
+password. A second registration with the same email, including different
+capitalization, is blocked. Finish any pending email confirmation before
+signing in. There is no account linking or conversion.
 
 ## Current wall and updates
 

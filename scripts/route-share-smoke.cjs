@@ -93,6 +93,13 @@ const app = process.env.APP_URL || 'http://localhost:5182'
   await direct.goto(app)
   const loginState=await direct.evaluate(id => JSON.parse(localStorage.getItem('oidc.'+id)), stateId)
   assert.equal(loginState.data.routeId,'older')
+  const callback = new URL(app)
+  callback.search = new URLSearchParams({ state: stateId, error: 'invalid_request',
+    error_description: 'PreSignUp failed with error This email is already registered. sensitive-detail' })
+  await direct.goto(callback.href)
+  await direct.getByRole('alert').filter({hasText: 'original method'}).waitFor({timeout:6000})
+  assert.equal(await direct.getByText('sensitive-detail',{exact:false}).count(),0)
+  assert.equal(new URL(direct.url()).searchParams.has('error_description'),false)
   assert.deepEqual(errors, [])
   console.log('PASS: clipboard copy, fresh anonymous deep link, route outside page one, late list/refresh preservation, denied clipboard fallback, missing route and failed-link retry')
  } finally { await browser.close() }

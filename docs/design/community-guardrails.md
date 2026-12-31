@@ -13,8 +13,6 @@ in `backend/src/guardrails.ts` and can be adjusted in a reviewed deployment.
 | Ratings | 30/minute |
 | Edits and comment deletion | 30/minute |
 | Profile changes | 10/minute |
-| Password code requests | 5/hour and 10/UTC day, plus a 60-second cooldown |
-| Password confirmation | Shares the edits limit, up to five attempts per code |
 | Sends | 60/minute |
 | Admin operations | 30/minute |
 
@@ -30,14 +28,13 @@ These limits do not stop multiple-account abuse or cap cloud charges.
 All direct SES mail must use `sendSiteEmail` in `backend/src/email.ts`. Each
 call sends to one recipient and reserves one of 200 attempts per UTC day in
 DynamoDB under `QUOTA#SES` and `DAY#<UTC epoch day>`. The day key changes at
-00:00 UTC independently of TTL cleanup. The reservation and password challenge
-are atomic. A cooldown or exhausted quota leaves the previous code intact.
-A quota storage failure prevents sending. SES retries are disabled and failed
-attempts stay counted because delivery can succeed before a timeout.
+00:00 UTC independently of TTL cleanup. A quota storage failure prevents sending.
+SES retries are disabled and failed attempts stay counted because delivery
+can succeed before a timeout.
 
-The application currently sends only password setup codes through SES.
-Cognito's default hosted signup and recovery messages have separate quotas.
-This limit does not constrain other AWS clients or total AWS costs.
+The helper is tested separately and currently has no deployed caller or SES
+permissions. Cognito's hosted signup and recovery messages use their own
+quotas. This cap does not constrain other AWS clients or total AWS costs.
 
 ## Stored community totals
 

@@ -1,4 +1,3 @@
-import PasswordSetup from './PasswordSetup'
 import AdminUsers from './AdminUsers'
 import AdminModeration from './AdminModeration'
 import SendHistory from './SendHistory'
@@ -7,8 +6,8 @@ import { useId, useState } from 'react'
 import { accessToken } from './auth'
 import { profileRequest, type UserProfile } from './profile'
 
-export default function Profile({ baseUrl, initial, email, googleAccount, userId, isAdmin = false, onSave, onClose, onOpenSend }: {
-  baseUrl: string; initial: UserProfile; email: string; googleAccount: boolean; userId?: string; isAdmin?: boolean
+export default function Profile({ baseUrl, initial, email, userId, isAdmin = false, onSave, onClose, onOpenSend }: {
+  baseUrl: string; initial: UserProfile; email: string; userId?: string; isAdmin?: boolean
   onSave: (profile: UserProfile) => void; onClose: () => void; onOpenSend: (id: string) => Promise<void>
 }) {
   const bioId = useId()
@@ -38,7 +37,6 @@ export default function Profile({ baseUrl, initial, email, googleAccount, userId
         <button className="primary" disabled={busy || !displayName.trim()}>{busy ? 'Saving…' : 'Save profile'}</button>
       </fieldset>
     </form>
-    {googleAccount && userId && email && <PasswordSetup baseUrl={baseUrl} email={email} />}
     {userId && <MyRoutes key={userId} baseUrl={baseUrl} onOpen={onOpenSend} />}
     {isAdmin && <><AdminUsers baseUrl={baseUrl} /><AdminModeration baseUrl={baseUrl} /></>}
     <SendHistory baseUrl={baseUrl} onOpen={onOpenSend} />

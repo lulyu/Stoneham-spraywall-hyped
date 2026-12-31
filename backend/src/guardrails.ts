@@ -7,13 +7,11 @@ export class RateLimitError extends ApiError {
  constructor(public readonly retryAfter:number){super(429,`Too many changes. Try again in ${retryAfter} seconds.`)}
 }
 export const rules:Record<string,{seconds:number;max:number}[]>={
- passwordCode:[{seconds:3600,max:5},{seconds:86400,max:10}],
  write:[{seconds:60,max:60}],create:[{seconds:60,max:5},{seconds:86400,max:30}],
  comment:[{seconds:60,max:5},{seconds:86400,max:100}],rating:[{seconds:60,max:30}],
  edit:[{seconds:60,max:30}],profile:[{seconds:60,max:10}],send:[{seconds:60,max:60}],admin:[{seconds:60,max:30}],
 }
 export function actionFor(method:string,path:string){
- if(path==='/v1/me/password/code')return 'passwordCode'
  if(path.startsWith('/v1/admin/'))return 'admin'
  if(method==='POST'&&(path.endsWith('/problems')||path.endsWith('/upgrade')))return 'create'
  if(method==='POST'&&path.endsWith('/comments'))return 'comment'
